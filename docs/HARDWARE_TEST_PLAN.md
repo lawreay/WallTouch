@@ -11,7 +11,7 @@ Automated tests cannot prove camera visibility, projection geometry, or real-roo
 ## Before testing
 
 1. Install the project dependencies using the [Development Guide](DEVELOPMENT.md).
-2. Run `.scripts\download_model.ps1` in PowerShell.
+2. Run `.\scripts\download_model.ps1` in PowerShell.
 3. Start `python -m walltouch.main`.
 4. Keep the camera connected and ensure other applications are not using it.
 
