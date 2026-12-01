@@ -12,13 +12,24 @@ This roadmap is the delivery plan. Work should proceed in order, and later phase
 **Exit criteria:** a new developer can create a Python 3.11 virtual environment, install the pinned dependencies, and run automated checks.
 
 ## Phase 1 - Webcam and hand tracking
-- [ ] Open a webcam reliably, with configurable device index.
-- [ ] Display a live preview.
-- [ ] Detect one hand.
-- [ ] Track the index fingertip landmark.
-- [ ] Display landmark position and tracking confidence/status.
-- [ ] Handle unavailable cameras and tracking loss.
-- [ ] Release the camera and close the application cleanly.
+
+### Implementation
+- [x] Open a webcam with configurable device index and requested resolution.
+- [x] Display a live mirrored preview.
+- [x] Detect one hand using MediaPipe Tasks.
+- [x] Track the index fingertip landmark.
+- [x] Display normalized fingertip coordinates, FPS, and tracking status.
+- [x] Handle unavailable cameras, missing model files, and tracking loss.
+- [x] Release the camera and detector on normal shutdown and camera startup failure.
+- [x] Add unit tests for camera errors, landmark extraction, and preview rendering.
+- [x] Add an explicit, checksum-verified model download script.
+
+### Hardware verification - pending
+- [ ] Confirm the webcam opens on the owner's Windows computer.
+- [ ] Confirm fingertip marker follows the index finger.
+- [ ] Confirm tracking recovers after the hand leaves the frame.
+- [ ] Test different lighting conditions.
+- [ ] Confirm clean shutdown and camera release.
 
 **Exit criteria:** the owner can move a hand through the camera view and observe a stable fingertip marker without frequent false detections or crashes.
 
