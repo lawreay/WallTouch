@@ -22,6 +22,10 @@ The project foundation is in place. The first application milestone will open a 
 
 Runtime versions are pinned in `requirements.txt`; development tools are pinned in `requirements-dev.txt`. The initial target uses the maintained MediaPipe Tasks API, not the removed legacy `mp.solutions` interface.
 
+## Privacy note
+
+Camera frames are processed on-device and WallTouch will not record or upload camera footage by default. However, Google's MediaPipe privacy notice states that MediaPipe Tasks APIs send performance and usage metrics. Those metrics are separate from camera frames, but this means we must not promise zero network traffic. We will review available controls and document the behavior before release.
+
 ## Roadmap
 
 1. **Webcam and hand tracking:** camera preview, hand detection, fingertip tracking, diagnostics.
@@ -43,7 +47,7 @@ Runtime versions are pinned in `requirements.txt`; development tools are pinned 
 ## Core principles
 
 - Process camera frames locally by default.
-- Do not record or transmit camera footage.
+- Do not record or upload camera footage.
 - Keep pointer actions disabled until explicitly implemented and enabled.
 - Build one testable phase at a time.
 - Distinguish automated checks from physical hardware tests.
