@@ -22,7 +22,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Track an index fingertip from a webcam. Press Q or ESC to quit."
     )
-    parser.add_argument("--camera-index", type=int, default=0, help="Webcam device index (default: 0).")
+    parser.add_argument(
+        "--camera-index", type=int, default=0, help="Webcam device index (default: 0)."
+    )
     parser.add_argument("--width", type=int, default=1280, help="Requested camera width.")
     parser.add_argument("--height", type=int, default=720, help="Requested camera height.")
     parser.add_argument(
@@ -37,9 +39,9 @@ def build_parser() -> argparse.ArgumentParser:
 def run(camera: Camera, tracker: HandTracker) -> None:
     """Run the live camera, detection, and preview loop."""
     previous_frame_time = time.perf_counter()
-    camera.open()
 
     try:
+        camera.open()
         while True:
             frame = camera.read()
             # Mirror the preview so movement feels natural to the person in front
