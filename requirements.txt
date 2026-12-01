@@ -1,6 +1,1 @@
-# Runtime dependencies for the Windows webcam prototype.
-# OpenCV 4.x is intentionally selected over the newer 5.x major release
-# until the full MediaPipe + camera stack is physically validated.
-mediapipe==1.2.3
-numpy==2.2.6
-opencv-python==4.13.0.92
+-e .
