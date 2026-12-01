@@ -5,10 +5,11 @@ This roadmap is the delivery plan. Work should proceed in order, and later phase
 ## Phase 0 - Project foundation
 - [x] Create the GitHub repository.
 - [x] Add project brief and development documentation.
-- [ ] Add Python project configuration and dependency lock strategy.
-- [ ] Add a minimal test and lint workflow.
+- [x] Add Python project configuration and pinned dependency strategy.
+- [x] Add a minimal test and lint workflow.
+- [x] Add Windows setup instructions and runtime dependency smoke tests.
 
-**Exit criteria:** a new developer can set up the project from the documentation.
+**Exit criteria:** a new developer can create a Python 3.11 virtual environment, install the pinned dependencies, and run automated checks.
 
 ## Phase 1 - Webcam and hand tracking
 - [ ] Open a webcam reliably, with configurable device index.
