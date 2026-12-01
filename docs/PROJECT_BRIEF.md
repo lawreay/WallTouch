@@ -21,7 +21,7 @@ Deliver a responsive and understandable system that can:
 - Multi-user tracking.
 - Voice commands.
 - Mobile applications.
-- Cloud processing, accounts, or telemetry.
+- Cloud processing, accounts, or WallTouch-managed telemetry.
 - Recording or storing camera footage.
 - Gesture-driven system shortcuts.
 - Support for every operating system or camera configuration.
@@ -37,6 +37,7 @@ The first target user is a presenter or teacher using a Windows computer and pro
 4. Robust: handle poor lighting, occlusion, camera failure, and tracking loss.
 5. Incremental: each phase must produce a testable result before the next begins.
 6. Affordable: prefer equipment people already own.
+7. Transparent: document any network or metrics behavior introduced by third-party SDKs.
 
 ## 7. Success criteria
 The project is not successful merely because a hand landmark appears on screen. It must eventually demonstrate:
