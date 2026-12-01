@@ -1,24 +1,31 @@
 # Hardware Test Plan
 
-This document records tests that require physical equipment. Automated tests cannot prove camera visibility, projection geometry, or real-room tracking quality.
+Automated tests cannot prove camera visibility, projection geometry, or real-room tracking quality. These tests require the owner's physical equipment.
 
 ## Phase 1 equipment
-- Windows laptop or PC.
+- Windows 10/11 computer.
 - Built-in or USB webcam.
 - Adequate room lighting.
-- Projector is optional for Phase 1; tracking is first validated in the webcam image.
+- Projector is not required for the first tracking tests.
+
+## Before testing
+
+1. Install the project dependencies using the [Development Guide](DEVELOPMENT.md).
+2. Run `.scripts\download_model.ps1` in PowerShell.
+3. Start `python -m walltouch.main`.
+4. Keep the camera connected and ensure other applications are not using it.
 
 ## Phase 1 test cases
 
 | ID | Test | Procedure | Expected result |
 |---|---|---|---|
 | HW-01 | Camera opens | Start the app with the intended camera connected | Live preview appears |
-| HW-02 | Missing camera | Start with an invalid camera index | Clear error; no crash loop |
-| HW-03 | Hand detection | Place one hand in view | Hand landmarks appear |
-| HW-04 | Fingertip tracking | Move index finger slowly across the frame | Fingertip marker follows the index fingertip |
-| HW-05 | Tracking loss | Move hand out of view and back | Tracking status changes and recovers |
+| HW-02 | Missing camera | Start with an invalid camera index, e.g. `--camera-index 99` | Clear error; no crash loop |
+| HW-03 | Hand detection | Place one hand in view | Index fingertip marker appears |
+| HW-04 | Fingertip tracking | Move index finger slowly across the frame | Marker follows the index fingertip |
+| HW-05 | Tracking loss | Move hand out of view and back | Status changes to no hand and recovers |
 | HW-06 | Lighting variation | Repeat in brighter and dimmer room conditions | Limitations are visible and recorded |
-| HW-07 | Shutdown | Close the application normally | Camera is released and process exits |
+| HW-07 | Shutdown | Press Q or Esc in the preview | Camera is released and process exits |
 
 ## Phase 2 and later
 Once Phase 1 passes, test with the projector on:
