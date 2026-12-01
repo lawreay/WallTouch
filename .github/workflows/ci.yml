@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ["main", "feature/**", "fix/**"]
+    branches: ["main"]
   pull_request:
     branches: ["main"]
 
@@ -34,5 +34,5 @@ jobs:
       - name: Run tests
         run: python -m pytest
 
-      - name: Check formatting and lint
+      - name: Check lint
         run: python -m ruff check .
