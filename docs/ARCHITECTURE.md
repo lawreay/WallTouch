@@ -53,7 +53,11 @@ At least three coordinate spaces will eventually exist:
 The system must document whether camera frames are mirrored for display. A mirrored preview must not silently invert pointer coordinates. Coordinate transforms should be explicit and tested with known points.
 
 ## 5. Hand tracking
-The initial implementation will evaluate MediaPipe hand landmark tracking with OpenCV camera capture. The index fingertip is landmark 8 in the standard 21-point hand landmark model. The implementation must verify the library API and supported Python versions when dependencies are selected; do not assume an old tutorial matches the installed package.
+Use the maintained MediaPipe Tasks Hand Landmarker API, not the removed legacy `mp.solutions.hands` API. The Hand Landmarker returns 21 hand landmarks; index fingertip is landmark 8.
+
+MediaPipe Tasks requires a separate `.task` model asset. The Phase 1 implementation must document its source, version, and local path, and handle a missing asset with a clear setup message. Do not silently download model files at application startup.
+
+OpenCV supplies camera capture and the desktop preview. Convert camera frames from BGR to RGB before passing them to MediaPipe. Keep the detector and camera lifecycle explicit so they can be tested independently.
 
 ## 6. Calibration strategy (future)
 The projected region is expected to be a quadrilateral in the camera image. Four ordered corner correspondences can be used to calculate a planar homography mapping points from the camera image to a rectangular projection coordinate space.
@@ -71,9 +75,9 @@ Camera movement after calibration invalidates the calibration and should require
 Desktop input is a separate capability and must remain disabled until explicitly enabled by the user. Include a clear stop control. Tracking loss must not leave a mouse button held down. Gesture recognition must use thresholds, dwell/debounce rules, and state transitions to avoid accidental clicks.
 
 ## 8. Privacy and security
-- Process frames locally.
-- Do not save or transmit frames by default.
-- Do not add analytics or telemetry.
+- Camera frames are processed locally and are not recorded or uploaded by WallTouch by default.
+- Do not add application-level analytics or telemetry.
+- **Third-party SDK consideration:** Google's MediaPipe privacy notice states that MediaPipe Tasks APIs send performance and usage metrics. This is separate from input image data, which is processed on-device. Review available SDK controls and disclose the result before release.
 - Do not capture desktop input until the user enables the pointer phase.
 - Keep configuration and logs free of personal image data.
 
