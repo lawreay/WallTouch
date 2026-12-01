@@ -52,6 +52,10 @@ The current tests are dependency smoke tests. They do not open a webcam and do n
 
 The Hand Landmarker model asset will be added as a documented, versioned download step when Phase 1 is implemented. Large model binaries should not be committed to Git.
 
+## Privacy review
+
+MediaPipe's published privacy notice says Tasks API inputs are processed on-device and are not sent to Google servers, but that the SDK sends performance and usage metrics. This is not the same as sending camera frames. WallTouch itself will not add analytics or telemetry. Before release, review whether the SDK metrics can be disabled and document the outcome; do not claim that the application makes no network requests until verified.
+
 ## Configuration principles
 - Make the camera device index configurable.
 - Use conservative defaults.
