@@ -53,7 +53,11 @@ At least three coordinate spaces will eventually exist:
 The system must document whether camera frames are mirrored for display. A mirrored preview must not silently invert pointer coordinates. Coordinate transforms should be explicit and tested with known points.
 
 ## 5. Hand tracking
-The initial implementation will evaluate MediaPipe hand landmark tracking with OpenCV camera capture. The index fingertip is landmark 8 in the standard 21-point hand landmark model. The implementation must verify the library API and supported Python versions when dependencies are selected; do not assume an old tutorial matches the installed package.
+Use the maintained MediaPipe Tasks Hand Landmarker API, not the removed legacy `mp.solutions.hands` API. The Hand Landmarker returns 21 hand landmarks; index fingertip is landmark 8.
+
+MediaPipe Tasks requires a separate `.task` model asset. The Phase 1 implementation must document its source, version, and local path, and handle a missing asset with a clear setup message. Do not silently download model files at application startup.
+
+OpenCV supplies camera capture and the desktop preview. Convert camera frames from BGR to RGB before passing them to MediaPipe. Keep the detector and camera lifecycle explicit so they can be tested independently.
 
 ## 6. Calibration strategy (future)
 The projected region is expected to be a quadrilateral in the camera image. Four ordered corner correspondences can be used to calculate a planar homography mapping points from the camera image to a rectangular projection coordinate space.
