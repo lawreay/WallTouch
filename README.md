@@ -2,78 +2,62 @@
 
 **Turn any ordinary projector into an interactive touchscreen.**
 
-WallTouch is an open-source computer vision project that enables users to interact with a projected computer screen using their fingers and a standard webcam.
+WallTouch is an open-source computer-vision project exploring how a standard webcam can turn a projected computer display into an interactive surface. Users point at the projection; the software tracks a fingertip and, in later phases, maps deliberate gestures to desktop interaction.
 
-The goal is to eliminate the need for expensive interactive whiteboards and touchscreen projectors.
+The initial target is a Windows computer, webcam, projector, and flat projection surface.
 
-## Vision
+## Project status
 
-Transform an ordinary wall into an interactive digital workspace.
+**Current milestone: Phase 1 - Webcam and hand tracking.**
 
-Users should be able to:
-- Move a cursor by pointing at the projected screen.
-- Click by performing a finger gesture.
-- Drag and drop objects.
-- Interact with presentations, applications and other desktop content.
+The first implementation will open a webcam, detect a hand, track the index fingertip, and display tracking diagnostics. Projection calibration and desktop pointer control are intentionally deferred until tracking is reliable.
 
-## Technology Stack
+## Planned technology
 
 - Python 3.11+
-- OpenCV
-- MediaPipe
-- NumPy
-- Pygame
+- OpenCV for camera capture and image processing
+- MediaPipe for hand landmark detection (API and version compatibility to be verified during implementation)
+- NumPy for coordinate calculations
+- A lightweight preview interface; UI dependency to be selected during Phase 1
 
-## How It Works
+## Roadmap
 
-1. A webcam observes the projected area.
-2. Computer vision detects and tracks the user's hand.
-3. The fingertip position is mapped to the projected screen.
-4. Hand gestures are translated into mouse interactions.
-5. The computer receives the corresponding mouse actions.
+1. **Webcam and hand tracking:** camera preview, hand detection, fingertip tracking, diagnostics.
+2. **Projection calibration:** four-corner calibration and camera-to-projection mapping.
+3. **Pointer movement:** stable cursor mapping, smoothing, and an explicit safety gate.
+4. **Touch interaction:** deliberate click and drag gestures.
+5. **Reliability and release:** lighting, latency, hardware compatibility, and Windows packaging.
 
-## Development Roadmap
+## Documentation
 
-### Phase 1: Webcam and Hand Detection
-- Initialize webcam.
-- Detect hands.
-- Track index fingertip.
-- Display tracking information.
+- [Project brief](docs/PROJECT_BRIEF.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Development guide](docs/DEVELOPMENT.md)
+- [Hardware test plan](docs/HARDWARE_TEST_PLAN.md)
+- [Architecture decision records](docs/decisions/)
+- [AI development instructions](AGENTS.md)
 
-### Phase 2: Projection Calibration
-- Identify four projection corners.
-- Calibrate the projected area.
-- Map camera coordinates to screen coordinates.
+## Core principles
 
-### Phase 3: Cursor Control
-- Translate fingertip movement into mouse movement.
-- Improve tracking stability.
-- Add cursor smoothing.
+- Process camera frames locally by default.
+- Do not record or transmit camera footage.
+- Keep pointer actions disabled until explicitly implemented and enabled.
+- Build one testable phase at a time.
+- Distinguish automated checks from physical hardware tests.
 
-### Phase 4: Touch Interaction
-- Pinch-to-click.
-- Drag and drop.
-- Gesture recognition.
+## Hardware
 
-### Phase 5: Optimization
-- Improve accuracy.
-- Reduce latency.
-- Handle different lighting conditions.
-- Improve usability and reliability.
+For the initial prototype:
+- Windows 10/11 PC or laptop
+- Built-in or USB webcam
+- Projector (required for calibration and later interaction phases)
+- Flat projection surface
 
-## Hardware Requirements
+## Development
 
-- Windows PC or laptop (initial development target).
-- Webcam.
-- Projector.
-- Flat projection surface.
-
-## Development Philosophy
-
-WallTouch will be developed incrementally, with working and testable features at each stage.
-
-The priority is reliable interaction, low latency, accessibility and compatibility with ordinary classroom equipment.
+See the [development guide](docs/DEVELOPMENT.md). Exact dependencies and setup commands will be added with the Phase 1 implementation after compatibility is verified.
 
 ## License
 
-MIT License (planned).
+MIT License (planned; license file to be added before the first public release).
