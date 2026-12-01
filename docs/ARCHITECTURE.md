@@ -75,9 +75,9 @@ Camera movement after calibration invalidates the calibration and should require
 Desktop input is a separate capability and must remain disabled until explicitly enabled by the user. Include a clear stop control. Tracking loss must not leave a mouse button held down. Gesture recognition must use thresholds, dwell/debounce rules, and state transitions to avoid accidental clicks.
 
 ## 8. Privacy and security
-- Process frames locally.
-- Do not save or transmit frames by default.
-- Do not add analytics or telemetry.
+- Camera frames are processed locally and are not recorded or uploaded by WallTouch by default.
+- Do not add application-level analytics or telemetry.
+- **Third-party SDK consideration:** Google's MediaPipe privacy notice states that MediaPipe Tasks APIs send performance and usage metrics. This is separate from input image data, which is processed on-device. Review available SDK controls and disclose the result before release.
 - Do not capture desktop input until the user enables the pointer phase.
 - Keep configuration and logs free of personal image data.
 
