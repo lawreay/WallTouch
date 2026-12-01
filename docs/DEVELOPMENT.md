@@ -2,21 +2,55 @@
 
 ## Supported development target
 - Windows 10 or Windows 11, 64-bit.
-- Python 3.11 or a later version supported by the selected computer-vision dependencies.
-- A working webcam.
+- Python 3.11.
+- A working webcam for Phase 1 hardware tests.
 - Git.
 
 Other operating systems may work later, but are not part of the initial support commitment.
 
-## Initial setup
-The application dependencies and exact install commands will be committed with the Phase 1 implementation. Until then, do not install packages globally or copy commands from outdated tutorials.
+## Environment setup
 
-The intended workflow is:
-1. Clone the repository.
-2. Create a project-local virtual environment.
-3. Install the pinned project dependencies.
-4. Run automated checks.
-5. Launch the webcam diagnostic application.
+Run these commands from the repository root in PowerShell:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements-dev.txt
+```
+
+The runtime dependencies are pinned in `requirements.txt`. Development tools are pinned in `requirements-dev.txt`, which includes the runtime file. Use the project-local virtual environment; do not install project packages globally.
+
+If script execution policy prevents activation, invoke the environment's Python directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m ruff check .
+```
+
+## Automated checks
+
+Run before pushing:
+
+```powershell
+python -m pytest
+python -m ruff check .
+```
+
+GitHub Actions runs the same checks on Windows with Python 3.11 for pushes to the main and feature/fix branches, and for pull requests targeting main.
+
+The current tests are dependency smoke tests. They do not open a webcam and do not prove that hand tracking works in a real room.
+
+## Dependency decisions
+
+- **MediaPipe 1.2.3:** use the maintained MediaPipe Tasks API. The legacy `mp.solutions` API has been removed from current releases.
+- **OpenCV 4.13.0.92:** use the standard desktop wheel because Phase 1 needs `cv2.imshow()`. Do not install an additional OpenCV variant in the same environment.
+- **NumPy 2.2.6:** pinned for the Python 3.11 baseline.
+- **Pytest and Ruff:** pinned in the development requirements for repeatable tests and linting.
+
+The Hand Landmarker model asset will be added as a documented, versioned download step when Phase 1 is implemented. Large model binaries should not be committed to Git.
 
 ## Configuration principles
 - Make the camera device index configurable.
