@@ -26,6 +26,8 @@ Keep these documents synchronized with meaningful architecture, scope, setup, or
 8. Add or update tests and documentation with each meaningful implementation change.
 9. Avoid unnecessary UI frameworks, plugins, cloud services, accounts, telemetry, and background services.
 10. Do not make OS-level mouse clicks or keystrokes until the interaction feature is explicitly implemented and user-controlled.
+11. Use the maintained MediaPipe Tasks API. Do not copy examples based on the removed `mp.solutions` API.
+12. Do not download model assets silently at runtime. Document the model source and provide a clear missing-asset error.
 
 ## Current scope
 The current milestone is Phase 1: webcam initialization, hand detection, index-fingertip landmark tracking, and a visible debug preview.
@@ -33,7 +35,7 @@ The current milestone is Phase 1: webcam initialization, hand detection, index-f
 Do not implement projection calibration, mouse movement, clicking, dragging, or gesture commands in Phase 1.
 
 ## Quality expectations
-- Python 3.11+ for the initial Windows development target.
+- Python 3.11 for the initial Windows development target.
 - Type hints for public functions where useful.
 - Small modules with clear responsibilities.
 - Useful error messages and structured logging where appropriate.
