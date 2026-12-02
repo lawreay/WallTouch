@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from math import hypot
+from math import hypot, isfinite
 from typing import Protocol
 
 from walltouch.calibration import Point2D
@@ -29,8 +29,8 @@ class PointerController:
     ) -> None:
         if not 0.0 < smoothing <= 1.0:
             raise ValueError("Smoothing must be greater than zero and at most one.")
-        if dead_zone < 0.0:
-            raise ValueError("Dead zone cannot be negative.")
+        if not isfinite(dead_zone) or dead_zone < 0.0:
+            raise ValueError("Dead zone must be a finite, non-negative number.")
 
         self._backend = backend
         self._smoothing = smoothing
