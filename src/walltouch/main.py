@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import logging
 import time
+from math import isfinite
 from pathlib import Path
 
 import cv2
@@ -225,8 +226,8 @@ def main() -> int:
     if not 0.0 < args.pointer_smoothing <= 1.0:
         LOGGER.error("--pointer-smoothing must be greater than zero and at most one.")
         return 2
-    if args.pointer_dead_zone < 0.0:
-        LOGGER.error("--pointer-dead-zone cannot be negative.")
+    if not isfinite(args.pointer_dead_zone) or args.pointer_dead_zone < 0.0:
+        LOGGER.error("--pointer-dead-zone must be a finite, non-negative number.")
         return 2
 
     camera = Camera(args.camera_index, args.width, args.height)
