@@ -3,16 +3,17 @@
 import numpy as np
 
 from walltouch.tracking import FingerPoint
-from walltouch.visualization import draw_preview
+from walltouch.visualization import PREVIEW_HEADER_HEIGHT, draw_preview
 
 
-def test_preview_keeps_frame_dimensions_without_hand() -> None:
+def test_preview_adds_separate_header_without_modifying_frame() -> None:
     frame = np.zeros((120, 160, 3), dtype=np.uint8)
 
     preview = draw_preview(frame, None, 25.0)
 
-    assert preview.shape == frame.shape
+    assert preview.shape == (120 + PREVIEW_HEADER_HEIGHT, 160, 3)
     assert not np.shares_memory(preview, frame)
+    assert np.array_equal(preview[PREVIEW_HEADER_HEIGHT:], frame)
 
 
 def test_preview_renders_detected_fingertip() -> None:
@@ -20,5 +21,22 @@ def test_preview_renders_detected_fingertip() -> None:
 
     preview = draw_preview(frame, FingerPoint(0.5, 0.5, 0.0), 25.0)
 
-    assert preview.shape == frame.shape
-    assert np.any(preview != frame)
+    assert preview.shape == (120 + PREVIEW_HEADER_HEIGHT, 160, 3)
+    assert np.any(preview != 0)
+
+
+def test_preview_renders_calibration_corners_and_mapped_point() -> None:
+    frame = np.zeros((480, 640, 3), dtype=np.uint8)
+
+    preview = draw_preview(
+        frame,
+        FingerPoint(0.5, 0.5, 0.0),
+        25.0,
+        calibration_corners=[(20, 20), (600, 20), (600, 450), (20, 450)],
+        calibration_status="CALIBRATED",
+        mapped_point=(400, 300),
+        output_size=(800, 600),
+    )
+
+    assert preview.shape == (480 + PREVIEW_HEADER_HEIGHT, 640, 3)
+    assert np.any(preview != 0)
