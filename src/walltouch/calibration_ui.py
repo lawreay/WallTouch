@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from numpy.typing import NDArray
 
 from walltouch.calibration import Homography, Point2D, build_homography, map_point
 
