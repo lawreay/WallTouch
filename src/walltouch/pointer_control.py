@@ -70,37 +70,37 @@ class PointerController:
         if projection_width <= 1 or projection_height <= 1:
             raise ValueError("Projection dimensions must both be greater than one.")
 
-        screen_width, screen_height = self._backend.screen_size()
-        if screen_width <= 1 or screen_height <= 1:
-            raise ValueError("Desktop dimensions must both be greater than one.")
-
-        mapped_x, mapped_y = mapped_point
-        target_x = round(mapped_x / (projection_width - 1) * (screen_width - 1))
-        target_y = round(mapped_y / (projection_height - 1) * (screen_height - 1))
-        target = (
-            min(max(target_x, 0), screen_width - 1),
-            min(max(target_y, 0), screen_height - 1),
-        )
-
-        if self._filtered is None:
-            filtered = (float(target[0]), float(target[1]))
-        else:
-            filtered = (
-                self._filtered[0] + self._smoothing * (target[0] - self._filtered[0]),
-                self._filtered[1] + self._smoothing * (target[1] - self._filtered[1]),
-            )
-        self._filtered = filtered
-
-        candidate = (round(filtered[0]), round(filtered[1]))
-        if self._last_sent is not None:
-            distance = hypot(
-                candidate[0] - self._last_sent[0],
-                candidate[1] - self._last_sent[1],
-            )
-            if distance < self._dead_zone:
-                return self._last_sent
-
         try:
+            screen_width, screen_height = self._backend.screen_size()
+            if screen_width <= 1 or screen_height <= 1:
+                raise ValueError("Desktop dimensions must both be greater than one.")
+
+            mapped_x, mapped_y = mapped_point
+            target_x = round(mapped_x / (projection_width - 1) * (screen_width - 1))
+            target_y = round(mapped_y / (projection_height - 1) * (screen_height - 1))
+            target = (
+                min(max(target_x, 0), screen_width - 1),
+                min(max(target_y, 0), screen_height - 1),
+            )
+
+            if self._filtered is None:
+                filtered = (float(target[0]), float(target[1]))
+            else:
+                filtered = (
+                    self._filtered[0] + self._smoothing * (target[0] - self._filtered[0]),
+                    self._filtered[1] + self._smoothing * (target[1] - self._filtered[1]),
+                )
+            self._filtered = filtered
+
+            candidate = (round(filtered[0]), round(filtered[1]))
+            if self._last_sent is not None:
+                distance = hypot(
+                    candidate[0] - self._last_sent[0],
+                    candidate[1] - self._last_sent[1],
+                )
+                if distance < self._dead_zone:
+                    return self._last_sent
+
             self._backend.move_to(*candidate)
         except Exception:
             self.disable()
