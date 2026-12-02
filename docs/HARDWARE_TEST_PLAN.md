@@ -27,15 +27,21 @@ Automated tests cannot prove camera visibility, projection geometry, or real-roo
 | HW-06 | Lighting variation | Repeat in brighter and dimmer room conditions | Limitations are visible and recorded |
 | HW-07 | Shutdown | Press Q or Esc in the preview | Camera is released and process exits |
 
-## Phase 2 and later
+## Phase 2 and Phase 3
 Once Phase 1 passes, test with the projector on:
 - Camera sees all four projected corners.
 - User's hand does not permanently obscure the target.
 - Camera position remains fixed during calibration.
 - Finger can reach all usable projection corners.
 - Calibration remains accurate across the projected surface.
+- Pointer movement remains disabled until P is pressed after calibration.
+- Pressing P moves the pointer to the expected location on the primary display.
+- Pressing Space stops movement immediately.
+- Moving the hand out of view disarms pointer movement; movement does not resume until P is pressed again.
+- Restarting calibration and quitting both leave pointer movement disabled.
 - Pointer movement is not mirrored or offset.
-- Tracking loss does not trigger clicks or leave a drag active.
+- Movement remains within the desktop bounds at all four projection corners.
+- Repeat tests with the default smoothing and dead-zone settings, then record any jitter or noticeable lag.
 
 ## Test record template
 
