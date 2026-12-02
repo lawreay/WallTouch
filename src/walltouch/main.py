@@ -9,7 +9,7 @@ from pathlib import Path
 
 import cv2
 
-from walltouch.calibration_ui import CalibrationSession
+from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
 from walltouch.camera import Camera, CameraError
 from walltouch.tracking import HandTracker
 from walltouch.visualization import PREVIEW_HEADER_HEIGHT, draw_preview
@@ -58,7 +58,7 @@ def run(
     tracker: HandTracker,
     projection_size: tuple[int, int] = (1280, 720),
 ) -> None:
-    """Run webcam tracking and the keyboard-assisted calibration workflow."""
+    """Run webcam tracking and the interactive calibration workflow."""
     calibration = CalibrationSession(output_size=projection_size)
     frame_dimensions = [0, 0]
     previous_frame_time = time.perf_counter()
@@ -69,9 +69,10 @@ def run(
             return
         camera_y = y - PREVIEW_HEADER_HEIGHT
         if calibration.add_corner((x, camera_y), tuple(frame_dimensions)):
+            corner_label = CORNER_LABELS[len(calibration.corners) - 1]
             LOGGER.info(
                 "Selected %s corner at camera pixel (%d, %d).",
-                calibration.corners[-1] and len(calibration.corners),
+                corner_label,
                 x,
                 camera_y,
             )
@@ -124,7 +125,7 @@ def run(
             if key == ord("c"):
                 calibration.begin()
                 LOGGER.info("Calibration started. Click the four surface corners in order.")
-            elif key == ord("r") and calibration.collecting:
+            elif key == ord("r"):
                 calibration.restart()
                 LOGGER.info("Calibration corner selection restarted.")
             elif key in (10, 13) and calibration.collecting:
