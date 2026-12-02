@@ -24,22 +24,31 @@ This roadmap is the delivery plan. Work should proceed in order, and later phase
 - [x] Add unit tests for camera errors, landmark extraction, and preview rendering.
 - [x] Add an explicit, checksum-verified model download script.
 
-### Hardware verification - pending
-- [ ] Confirm the webcam opens on the owner's Windows computer.
-- [ ] Confirm fingertip marker follows the index finger.
-- [ ] Confirm tracking recovers after the hand leaves the frame.
-- [ ] Test different lighting conditions.
-- [ ] Confirm clean shutdown and camera release.
+### Hardware verification
+- [x] Confirm the webcam opens on the owner's Windows computer.
+- [x] Confirm fingertip marker follows the index finger.
+- [x] Confirm tracking recovers after the hand leaves the frame.
+- [x] Confirm clean shutdown and camera release.
+- [ ] Test and record performance under multiple lighting conditions.
+
+**Observed performance:** approximately 15-25 FPS during initial webcam testing. This is an initial observation, not a sustained benchmark.
 
 **Exit criteria:** the owner can move a hand through the camera view and observe a stable fingertip marker without frequent false detections or crashes.
 
 **Explicitly excluded:** projection calibration, OS mouse movement, clicks, dragging, and gesture commands.
 
 ## Phase 2 - Projection calibration
-- [ ] Define a calibration workflow for the four projected corners.
-- [ ] Validate corner order and reject invalid quadrilaterals.
-- [ ] Calculate the camera-to-projection homography.
+
+### Coordinate mathematics
+- [x] Validate exactly four finite, distinct corners.
+- [x] Reject non-convex, degenerate, or too-small quadrilaterals.
+- [x] Calculate camera-to-projection homography.
+- [x] Map points and test corner and interior coordinates.
+
+### Calibration workflow
+- [ ] Guide the user through selecting the four projected corners in order.
 - [ ] Visualize the calibrated region and mapped fingertip.
+- [ ] Validate the workflow against a physical projector and camera placement.
 - [ ] Persist calibration only after the format and device assumptions are tested.
 
 **Exit criteria:** fingertip coordinates map consistently to the projected rectangle from the intended camera position.
