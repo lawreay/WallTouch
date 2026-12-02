@@ -58,10 +58,12 @@ The current calibration workflow selects the four projected surface corners dire
 5. Move your index finger and inspect the mapped coordinate and position inset.
 6. Press `R` to restart calibration, or `C` to begin a new calibration.
 7. Press `Esc` to cancel an in-progress calibration, or `Q` to quit.
+8. Click the preview window to give it keyboard focus. Press `P` to enable pointer movement.
+9. Press `Space` to stop pointer movement immediately. Tracking loss also disables movement; press `P` again after tracking recovers.
 
-The preview's status header is outside the camera image. Clicks in the camera image therefore use the same pixel coordinate system as hand tracking. Calibration is not saved between application runs. The virtual output defaults to 1280 x 720; use the projection arguments to match the projector's configured resolution.
+The preview's status header is outside the camera image. Calibration is not saved between application runs. The virtual output defaults to 1280 x 720; use the projection arguments to match the projector's configured resolution. Pointer movement maps to the Windows primary display, so the projector should be mirrored or configured as the primary display for this initial implementation.
 
-This phase does not move the Windows pointer or generate clicks.
+Pointer movement is disabled by default. This phase does not generate clicks or keystrokes. Use the Space stop control before repositioning equipment or changing the display setup.
 
 ## Automated checks
 
@@ -107,7 +109,7 @@ MediaPipe's published privacy notice says Tasks API inputs are processed on-devi
 - Review the diff for accidental files, local paths, credentials, and unrelated changes.
 - Merge only after the change is reviewed and checks pass.
 
-Suggested branch format: `feature/phase-2-interactive-calibration`.
+Suggested branch format: `feature/phase-3-safe-pointer-movement`.
 
 ## Hardware test reporting
 When a test requires a physical webcam or projector, mark it as a hardware test. Record the device, room conditions, result, and observed limitations. Do not report a hardware test as passed unless it was actually performed.
