@@ -20,11 +20,13 @@ MediaPipe Tasks Hand Landmarker (VIDEO mode)
   v
 Index fingertip landmark (index 8)
   |
-  v
-Calibration transform (camera pixels -> projection pixels)
-  |
-  v
-Diagnostic preview
+  +--> Calibration session (four camera-preview clicks)
+          |
+          v
+      Homography transform
+          |
+          v
+      Mapped projection coordinate preview
 ```
 
 The app uses MediaPipe VIDEO mode and supplies monotonically increasing millisecond timestamps for frames. It processes one hand and displays the first detected hand's index fingertip.
@@ -33,9 +35,10 @@ The app uses MediaPipe VIDEO mode and supplies monotonically increasing millisec
 
 - `camera.py`: opens, reads from, and releases the webcam.
 - `tracking.py`: converts BGR frames to RGB, runs MediaPipe Tasks, and extracts the normalized index fingertip.
-- `visualization.py`: draws fingertip position, coordinates, tracking status, and FPS.
+- `visualization.py`: draws fingertip position, coordinates, tracking status, FPS, selected calibration corners, and the mapped projection preview.
 - `calibration.py`: validates four ordered camera-frame corners, builds a perspective homography, and maps camera pixel points into projection coordinates.
-- `main.py`: parses CLI options and coordinates startup, frame processing, and shutdown.
+- `calibration_ui.py`: manages the four-corner calibration session state and prevents incomplete or out-of-frame selections.
+- `main.py`: parses CLI options and coordinates startup, frame processing, calibration input, and shutdown.
 
 ## 4. Coordinate systems
 MediaPipe returns normalized coordinates in the range 0 to 1. Convert them to camera-frame pixels using the exact frame width and height before applying calibration. The preview frame is mirrored before detection, so calibration points must be captured in that same mirrored coordinate space.
@@ -44,10 +47,14 @@ Calibration corner order is top-left, top-right, bottom-right, bottom-left as se
 
 The calibration transform is a planar homography. Points outside the calibrated quadrilateral are allowed to map outside the output rectangle; callers must decide whether to reject or clamp them. Do not silently clamp in the math utility.
 
-## 5. Calibration validation
-Calibration requires exactly four finite, distinct points forming a convex, non-degenerate quadrilateral. The points must be supplied in consistent top-left, top-right, bottom-right, bottom-left order. A valid convex quadrilateral can still be ordered incorrectly, so the interactive workflow must guide the user through corner selection in sequence.
+## 5. Interactive calibration
+Press C to start. Click the four visible projection-surface corners in the camera preview, in top-left, top-right, bottom-right, bottom-left order. The preview shows numbered markers and the next expected corner. Press Enter to calculate the transform, R to restart, or Esc to cancel. Once calibrated, the preview shows the mapped fingertip coordinate and its relative position in a virtual output rectangle.
 
-Camera movement after calibration invalidates the transform. Do not persist calibration until camera identity, frame resolution, mirroring, and format assumptions are tested.
+The status header is rendered outside the camera image so it does not change camera-pixel click coordinates or hide the image's top edge. The virtual output defaults to 1280 x 720 and can be configured with `--projection-width` and `--projection-height`.
+
+Calibration is held in memory for the current application session only. It is not persisted, and it does not control the operating-system pointer.
+
+Calibration requires exactly four finite, distinct points forming a convex, non-degenerate quadrilateral. A valid convex quadrilateral can still be ordered incorrectly, so the interactive workflow guides the user through corner selection in sequence. Camera movement after calibration invalidates the transform; restart calibration if the camera moves.
 
 ## 6. Hand tracking
 Use the maintained MediaPipe Tasks Hand Landmarker API, not the removed legacy `mp.solutions.hands` API. The Hand Landmarker returns 21 hand landmarks; index fingertip is landmark 8.
