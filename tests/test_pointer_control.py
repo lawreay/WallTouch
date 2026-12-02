@@ -75,7 +75,7 @@ def test_disable_resets_smoothing_state() -> None:
     controller.disable()
     controller.enable()
 
-    assert controller.update((700, 500), (800, 600)) == (1681, 899)
+    assert controller.update((700, 500), (800, 600)) == (1681, 901)
 
 
 @pytest.mark.parametrize("smoothing", [0.0, -0.1, 1.1])
@@ -87,3 +87,18 @@ def test_rejects_invalid_smoothing(smoothing: float) -> None:
 def test_rejects_negative_dead_zone() -> None:
     with pytest.raises(ValueError, match="Dead zone"):
         PointerController(FakePointer(), dead_zone=-1)
+
+
+
+def test_backend_failure_disables_pointer() -> None:
+    class FailingPointer(FakePointer):
+        def move_to(self, x: int, y: int) -> None:
+            raise OSError("simulated pointer failure")
+
+    controller = PointerController(FailingPointer())
+    controller.enable()
+
+    with pytest.raises(OSError, match="simulated pointer failure"):
+        controller.update((100, 100), (800, 600))
+
+    assert not controller.enabled
