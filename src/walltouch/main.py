@@ -97,7 +97,7 @@ def run(
 
             mapped_point = None
             if calibration.is_calibrated and fingertip is not None:
-                camera_point = (fingertip.x * frame_width, fingertip.y * frame_height)
+                camera_point = (fingertip.x * (frame_width - 1), fingertip.y * (frame_height - 1))
                 mapped_point = calibration.map(camera_point)
 
             if calibration.collecting:
