@@ -103,7 +103,6 @@ def test_backend_failure_disables_pointer() -> None:
     assert not controller.enabled
 
 
-
 def test_dead_zone_suppresses_sub_threshold_movement() -> None:
     backend = FakePointer()
     controller = PointerController(backend, smoothing=1.0, dead_zone=3.0)
@@ -115,3 +114,10 @@ def test_dead_zone_suppresses_sub_threshold_movement() -> None:
 
     assert len(backend.moves) == original_move_count
     assert result == backend.moves[-1]
+
+
+
+@pytest.mark.parametrize("dead_zone", [float("nan"), float("inf")])
+def test_rejects_non_finite_dead_zone(dead_zone: float) -> None:
+    with pytest.raises(ValueError, match="Dead zone"):
+        PointerController(FakePointer(), dead_zone=dead_zone)
