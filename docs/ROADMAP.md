@@ -45,11 +45,18 @@ This roadmap is the delivery plan. Work should proceed in order, and later phase
 - [x] Calculate camera-to-projection homography.
 - [x] Map points and test corner and interior coordinates.
 
-### Calibration workflow
-- [ ] Guide the user through selecting the four projected corners in order.
-- [ ] Visualize the calibrated region and mapped fingertip.
-- [ ] Validate the workflow against a physical projector and camera placement.
-- [ ] Persist calibration only after the format and device assumptions are tested.
+### Interactive workflow implementation
+- [x] Guide selection of four visible surface corners in the required order.
+- [x] Draw numbered corner markers and the selected quadrilateral.
+- [x] Show the mapped fingertip coordinate and relative position in a virtual output preview.
+- [x] Add restart and cancel controls.
+- [x] Keep calibration in memory only; no persistence or OS pointer control.
+
+### Hardware verification - pending
+- [ ] Confirm the projected surface is visible in the webcam preview.
+- [ ] Select all four corners in order and complete calibration.
+- [ ] Verify the fingertip maps consistently across the projection area.
+- [ ] Repeat calibration after moving the camera and verify the previous mapping is discarded.
 
 **Exit criteria:** fingertip coordinates map consistently to the projected rectangle from the intended camera position.
 

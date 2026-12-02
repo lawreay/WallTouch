@@ -1,4 +1,4 @@
-"""WallTouch Phase 1 webcam and fingertip tracking application."""
+"""WallTouch webcam tracking and interactive projection calibration."""
 
 from __future__ import annotations
 
@@ -9,24 +9,41 @@ from pathlib import Path
 
 import cv2
 
+from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
 from walltouch.camera import Camera, CameraError
 from walltouch.tracking import HandTracker
-from walltouch.visualization import draw_preview
+from walltouch.visualization import PREVIEW_HEADER_HEIGHT, draw_preview
 
 LOGGER = logging.getLogger("walltouch")
+WINDOW_NAME = "WallTouch - Hand Tracking"
 
 
 def build_parser() -> argparse.ArgumentParser:
     """Create the command-line interface."""
     repository_root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(
-        description="Track an index fingertip from a webcam. Press Q or ESC to quit."
+        description=(
+            "Track an index fingertip and calibrate a projection surface. "
+            "Press C to calibrate, Q or ESC to quit."
+        )
     )
     parser.add_argument(
         "--camera-index", type=int, default=0, help="Webcam device index (default: 0)."
     )
     parser.add_argument("--width", type=int, default=1280, help="Requested camera width.")
     parser.add_argument("--height", type=int, default=720, help="Requested camera height.")
+    parser.add_argument(
+        "--projection-width",
+        type=int,
+        default=1280,
+        help="Virtual projection output width in pixels (default: 1280).",
+    )
+    parser.add_argument(
+        "--projection-height",
+        type=int,
+        default=720,
+        help="Virtual projection output height in pixels (default: 720).",
+    )
     parser.add_argument(
         "--model",
         type=Path,
@@ -36,17 +53,40 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def run(camera: Camera, tracker: HandTracker) -> None:
-    """Run the live camera, detection, and preview loop."""
+def run(
+    camera: Camera,
+    tracker: HandTracker,
+    projection_size: tuple[int, int] = (1280, 720),
+) -> None:
+    """Run webcam tracking and the interactive calibration workflow."""
+    calibration = CalibrationSession(output_size=projection_size)
+    frame_dimensions = [0, 0]
     previous_frame_time = time.perf_counter()
+
+    def on_mouse(event: int, x: int, y: int, _flags: int, _parameter: object) -> None:
+        """Capture a corner click from the camera image below the preview header."""
+        if event != cv2.EVENT_LBUTTONDOWN or not calibration.collecting:
+            return
+        camera_y = y - PREVIEW_HEADER_HEIGHT
+        if calibration.add_corner((x, camera_y), tuple(frame_dimensions)):
+            corner_label = CORNER_LABELS[len(calibration.corners) - 1]
+            LOGGER.info(
+                "Selected %s corner at camera pixel (%d, %d).",
+                corner_label,
+                x,
+                camera_y,
+            )
 
     try:
         camera.open()
+        cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_AUTOSIZE)
+        cv2.setMouseCallback(WINDOW_NAME, on_mouse)
+
         while True:
-            frame = camera.read()
-            # Mirror the preview so movement feels natural to the person in front
-            # of the camera. Detection and displayed coordinates use this same frame.
-            frame = cv2.flip(frame, 1)
+            frame = cv2.flip(camera.read(), 1)
+            frame_height, frame_width = frame.shape[:2]
+            frame_dimensions[:] = [frame_width, frame_height]
+
             timestamp_ms = time.perf_counter_ns() // 1_000_000
             fingertip = tracker.detect(frame, timestamp_ms)
 
@@ -55,11 +95,49 @@ def run(camera: Camera, tracker: HandTracker) -> None:
             previous_frame_time = current_time
             fps = 1.0 / elapsed if elapsed > 0 else 0.0
 
-            preview = draw_preview(frame, fingertip, fps)
-            cv2.imshow("WallTouch - Hand Tracking", preview)
+            mapped_point = None
+            if calibration.is_calibrated and fingertip is not None:
+                camera_point = (fingertip.x * (frame_width - 1), fingertip.y * (frame_height - 1))
+                mapped_point = calibration.map(camera_point)
+
+            if calibration.collecting:
+                status = (
+                    f"CALIBRATION: click {calibration.next_corner_label} corner "
+                    f"({len(calibration.corners)}/4) | Enter: finish | R: restart | Esc: cancel"
+                )
+            elif calibration.is_calibrated:
+                status = "CALIBRATED | C: recalibrate | R: restart | Q: quit"
+            else:
+                status = "C: start calibration | Q or ESC: quit"
+
+            preview = draw_preview(
+                frame,
+                fingertip,
+                fps,
+                calibration_corners=calibration.corners,
+                calibration_status=status,
+                mapped_point=mapped_point,
+                output_size=projection_size,
+            )
+            cv2.imshow(WINDOW_NAME, preview)
 
             key = cv2.waitKey(1) & 0xFF
-            if key in (ord("q"), 27):
+            if key == ord("c"):
+                calibration.begin()
+                LOGGER.info("Calibration started. Click the four surface corners in order.")
+            elif key == ord("r"):
+                calibration.restart()
+                LOGGER.info("Calibration corner selection restarted.")
+            elif key in (10, 13) and calibration.collecting:
+                try:
+                    calibration.complete()
+                    LOGGER.info("Calibration completed for this session.")
+                except ValueError as error:
+                    LOGGER.warning("%s", error)
+            elif key == 27 and calibration.collecting:
+                calibration.cancel()
+                LOGGER.info("Calibration cancelled.")
+            elif key in (ord("q"), 27):
                 break
     finally:
         camera.release()
@@ -78,6 +156,9 @@ def main() -> int:
     if args.width <= 0 or args.height <= 0:
         LOGGER.error("Camera width and height must be positive.")
         return 2
+    if args.projection_width <= 1 or args.projection_height <= 1:
+        LOGGER.error("Projection width and height must both be greater than one.")
+        return 2
 
     camera = Camera(args.camera_index, args.width, args.height)
     try:
@@ -87,7 +168,7 @@ def main() -> int:
         return 1
 
     try:
-        run(camera, tracker)
+        run(camera, tracker, (args.projection_width, args.projection_height))
     except CameraError as error:
         LOGGER.error("%s", error)
         return 1
