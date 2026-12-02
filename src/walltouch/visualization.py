@@ -19,6 +19,7 @@ def draw_preview(
     fps: float,
     calibration_corners: Sequence[Point2D] = (),
     calibration_status: str | None = None,
+    pointer_status: str | None = None,
     mapped_point: Point2D | None = None,
     output_size: tuple[int, int] | None = None,
 ) -> np.ndarray:
@@ -72,7 +73,7 @@ def draw_preview(
     )
     cv2.putText(
         preview,
-        f"FPS: {fps:.1f}  |  Press Q or ESC to quit",
+        f"FPS: {fps:.1f}  |  P: enable pointer  SPACE: stop  Q: quit",
         (18, 58),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.48,
@@ -114,10 +115,27 @@ def draw_preview(
         cv2.putText(
             preview,
             calibration_status[:110],
-            (18, frame_height + PREVIEW_HEADER_HEIGHT - 18),
+            (18, frame_height + PREVIEW_HEADER_HEIGHT - 42),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.48,
             (255, 255, 255),
+            1,
+            cv2.LINE_AA,
+        )
+
+    if pointer_status:
+        pointer_color = (
+            (0, 220, 80)
+            if pointer_status.startswith("POINTER ACTIVE")
+            else (180, 180, 180)
+        )
+        cv2.putText(
+            preview,
+            pointer_status,
+            (18, frame_height + PREVIEW_HEADER_HEIGHT - 16),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.48,
+            pointer_color,
             1,
             cv2.LINE_AA,
         )
