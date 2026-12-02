@@ -8,9 +8,9 @@ Initial target: Windows 10/11, Python 3.11, webcam, projector, and a flat projec
 
 ## Project status
 
-**Phase 1 implementation: ready for owner hardware testing.**
+**Phase 3 implementation: ready for automated and owner hardware testing.**
 
-The application opens a webcam, detects one hand, highlights the index fingertip, and displays normalized coordinates and FPS. The application does not move the mouse, click, drag, or calibrate a projector.
+The application opens a webcam, tracks the index fingertip, calibrates the projected surface, and can move the Windows desktop pointer after explicit activation. Pointer movement starts disabled. Clicking and dragging are not implemented.
 
 Automated checks cover core logic and error handling. Actual camera tracking quality still requires testing on the target computer.
 
@@ -56,7 +56,7 @@ Start the webcam tracker:
 python -m walltouch.main
 ```
 
-Press **Q** or **Esc** to quit.
+Press **C** to calibrate, **P** to enable pointer movement after calibration, **Space** to stop pointer movement, and **Q** or **Esc** to quit.
 
 ### Camera selection
 
@@ -79,6 +79,7 @@ python -m walltouch.main --width 640 --height 480
 - Normalized X/Y fingertip coordinates.
 - Current preview FPS.
 - A clear no-hand status when tracking is lost.
+- Calibrated projection coordinates and opt-in Windows pointer movement.
 
 The first hand detected is tracked. The preview is mirrored for natural interaction, and the same mirrored frame is used for detection.
 
@@ -100,7 +101,7 @@ Camera frames are processed locally by WallTouch and are not recorded or uploade
 
 1. Webcam and hand tracking.
 2. Four-corner projection calibration.
-3. Safe pointer movement.
+3. Safe pointer movement (implementation complete; hardware verification pending).
 4. Pinch-to-click and drag.
 5. Hardware reliability and Windows packaging.
 
