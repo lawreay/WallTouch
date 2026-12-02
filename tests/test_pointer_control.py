@@ -27,7 +27,7 @@ def test_pointer_is_disabled_until_explicitly_enabled() -> None:
 
 def test_maps_projection_corners_to_desktop_corners() -> None:
     backend = FakePointer()
-    controller = PointerController(backend)
+    controller = PointerController(backend, smoothing=1.0)
     controller.enable()
 
     assert controller.update((0, 0), (800, 600)) == (0, 0)
@@ -89,7 +89,6 @@ def test_rejects_negative_dead_zone() -> None:
         PointerController(FakePointer(), dead_zone=-1)
 
 
-
 def test_backend_failure_disables_pointer() -> None:
     class FailingPointer(FakePointer):
         def move_to(self, x: int, y: int) -> None:
@@ -102,3 +101,17 @@ def test_backend_failure_disables_pointer() -> None:
         controller.update((100, 100), (800, 600))
 
     assert not controller.enabled
+
+
+
+def test_dead_zone_suppresses_sub_threshold_movement() -> None:
+    backend = FakePointer()
+    controller = PointerController(backend, smoothing=1.0, dead_zone=3.0)
+    controller.enable()
+
+    controller.update((100, 100), (800, 600))
+    original_move_count = len(backend.moves)
+    result = controller.update((101, 100), (800, 600))
+
+    assert len(backend.moves) == original_move_count
+    assert result == backend.moves[-1]
