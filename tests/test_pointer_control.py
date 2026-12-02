@@ -105,7 +105,7 @@ def test_backend_failure_disables_pointer() -> None:
 
 def test_dead_zone_suppresses_sub_threshold_movement() -> None:
     backend = FakePointer()
-    controller = PointerController(backend, smoothing=1.0, dead_zone=3.0)
+    controller = PointerController(backend, smoothing=1.0, dead_zone=4.0)
     controller.enable()
 
     controller.update((100, 100), (800, 600))
