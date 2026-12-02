@@ -2,7 +2,7 @@
 
 **Turn any ordinary projector into an interactive touchscreen.**
 
-WallTouch is an open-source computer-vision project exploring how a standard webcam can turn a projected computer display into an interactive surface. The first prototype tracks an index fingertip in a webcam preview. Projection calibration and desktop pointer interaction come later.
+WallTouch is an open-source computer-vision project that uses a standard webcam to track an index fingertip, calibrate a projected surface, and move the Windows desktop pointer. Pointer movement is opt-in and remains disabled until the user enables it.
 
 Initial target: Windows 10/11, Python 3.11, webcam, projector, and a flat projection surface.
 
@@ -85,7 +85,7 @@ The first hand detected is tracked. The preview is mirrored for natural interact
 
 ## Privacy and safety
 
-Camera frames are processed locally by WallTouch and are not recorded or uploaded by the application. MediaPipe SDK metrics are a separate third-party consideration documented in [Development](docs/DEVELOPMENT.md). No desktop input actions are implemented in this phase.
+Camera frames are processed locally by WallTouch and are not recorded or uploaded by the application. MediaPipe SDK metrics are a separate third-party consideration documented in [Development](docs/DEVELOPMENT.md). Desktop pointer movement is disabled by default and requires calibration plus an explicit P key activation. Space stops movement; tracking loss also disables it. This phase does not generate clicks or keystrokes.
 
 ## Documentation
 
