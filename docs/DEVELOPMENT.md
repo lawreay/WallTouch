@@ -45,6 +45,8 @@ Optional arguments:
 - `--camera-index 1`: select another webcam device.
 - `--width 640 --height 480`: request a different camera resolution.
 - `--projection-width 1920 --projection-height 1080`: set the virtual projection coordinate dimensions.
+- `--pointer-smoothing 0.35`: smoothing factor from just above 0 (slower) to 1 (no smoothing).
+- `--pointer-dead-zone 1.5`: minimum desktop movement in pixels before a pointer update is sent.
 - `--model path\to\hand_landmarker.task`: use a model file at another path.
 
 ## Interactive calibration
