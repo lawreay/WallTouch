@@ -1,0 +1,57 @@
+"""Unit tests for projection calibration math."""
+
+import numpy as np
+import pytest
+
+from walltouch.calibration import build_homography, map_point
+
+
+def test_maps_rectangular_camera_corners_to_output_corners() -> None:
+    matrix = build_homography(
+        [(100, 50), (500, 50), (500, 350), (100, 350)],
+        (800, 600),
+    )
+
+    assert map_point((100, 50), matrix) == pytest.approx((0, 0), abs=1e-3)
+    assert map_point((500, 50), matrix) == pytest.approx((799, 0), abs=1e-3)
+    assert map_point((500, 350), matrix) == pytest.approx((799, 599), abs=1e-3)
+    assert map_point((100, 350), matrix) == pytest.approx((0, 599), abs=1e-3)
+
+
+def test_maps_interior_point() -> None:
+    matrix = build_homography(
+        [(0, 0), (400, 0), (400, 300), (0, 300)],
+        (800, 600),
+    )
+
+    assert map_point((200, 150), matrix) == pytest.approx((399.5, 299.5), abs=1e-3)
+
+
+@pytest.mark.parametrize(
+    ("corners", "output_size"),
+    [
+        ([(0, 0), (1, 1), (2, 2)], (800, 600)),
+        ([(0, 0), (10, 0), (10, 10), (0, 0)], (800, 600)),
+        ([(0, 0), (10, 10), (10, 0), (0, 10)], (800, 600)),
+        ([(0, 0), (1, 0), (2, 0), (3, 0)], (800, 600)),
+        ([(0, 0), (10, 0), (10, 10), (0, 10)], (1, 600)),
+    ],
+)
+def test_rejects_invalid_calibration(corners, output_size) -> None:
+    with pytest.raises(ValueError):
+        build_homography(corners, output_size)
+
+
+def test_rejects_non_finite_corner() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        build_homography(
+            [(0, 0), (10, 0), (10, 10), (float("nan"), 10)],
+            (800, 600),
+        )
+
+
+def test_rejects_invalid_point_and_matrix() -> None:
+    with pytest.raises(ValueError):
+        map_point((float("inf"), 2), np.eye(3))
+    with pytest.raises(ValueError):
+        map_point((2, 3), np.eye(2))
