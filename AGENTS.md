@@ -30,9 +30,9 @@ Keep these documents synchronized with meaningful architecture, scope, setup, or
 12. Do not download model assets silently at runtime. Document the model source and provide a clear missing-asset error.
 
 ## Current scope
-The current milestone is Phase 1: webcam initialization, hand detection, index-fingertip landmark tracking, and a visible debug preview.
+The current milestone is Phase 2: projection calibration. Implement and test four-corner validation, camera-to-projection coordinate mapping, and the calibration preview workflow.
 
-Do not implement projection calibration, mouse movement, clicking, dragging, or gesture commands in Phase 1.
+Do not implement desktop pointer movement, clicking, dragging, or gesture commands in Phase 2.
 
 ## Quality expectations
 - Python 3.11 for the initial Windows development target.
