@@ -26,7 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Track an index fingertip, calibrate a projection surface, and move the Windows pointer. "
-            "Press C to calibrate, P to enable pointer movement, SPACE to stop, Q to quit."
+            "Press C to calibrate, P to enable, SPACE to stop, Q to quit."
         )
     )
     parser.add_argument(
