@@ -61,12 +61,22 @@ This roadmap is the delivery plan. Work should proceed in order, and later phase
 **Exit criteria:** fingertip coordinates map consistently to the projected rectangle from the intended camera position.
 
 ## Phase 3 - Pointer movement
-- [ ] Convert calibrated fingertip coordinates to desktop coordinates.
-- [ ] Add configurable smoothing and dead-zone behavior.
-- [ ] Add an explicit enable/disable control and emergency stop.
-- [ ] Measure latency and pointer jitter.
 
-**Exit criteria:** pointer movement is usable and can be stopped immediately.
+### Implementation
+- [x] Convert calibrated fingertip coordinates to Windows primary-display coordinates.
+- [x] Clamp pointer coordinates to desktop bounds.
+- [x] Add configurable exponential smoothing and dead-zone behavior.
+- [x] Keep pointer movement disabled until the user presses P after calibration.
+- [x] Add Space emergency stop and automatic disarming on tracking loss, calibration restart, backend failure, and shutdown.
+- [x] Add automated tests for mapping, clamping, smoothing, dead-zone behavior, and safety state.
+
+### Hardware verification - pending
+- [ ] Confirm pointer movement matches the projected surface on the primary display.
+- [ ] Confirm Space stops movement immediately.
+- [ ] Confirm tracking loss disarms movement and requires reactivation.
+- [ ] Measure end-to-end latency and pointer jitter.
+
+**Exit criteria:** pointer movement is usable on the supported display configuration and can be stopped immediately.
 
 ## Phase 4 - Touch gestures
 - [ ] Define a deliberate pinch-to-click gesture.
