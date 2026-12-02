@@ -16,7 +16,7 @@ class WindowsPointer:
     def __init__(self) -> None:
         if sys.platform != "win32":
             raise PointerError("Desktop pointer control is currently supported on Windows only.")
-        self._user32 = ctypes.windll.user32
+        self._user32 = ctypes.WinDLL("user32", use_last_error=True)
 
     def screen_size(self) -> tuple[int, int]:
         """Return the primary desktop width and height in pixels."""
