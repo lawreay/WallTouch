@@ -51,8 +51,6 @@ The project is not successful merely because a hand landmark appears on screen. 
 Numeric performance targets will be set after baseline hardware measurements, not invented in advance.
 
 ## 8. Current milestone
-**Phase 1: Webcam and hand detection.**
+**Phase 3: Safe pointer movement.**
 
-Deliver a desktop development tool that opens the selected webcam, detects a hand, highlights the index fingertip, and displays useful tracking diagnostics. It must close cleanly and explain camera errors.
-
-No projection mapping or desktop input is included in this phase.
+Use the completed four-corner calibration to map the tracked fingertip to the Windows primary desktop. Pointer movement must remain disabled until explicitly enabled, use smoothing and a dead zone, and disarm immediately on tracking loss or a stop command. Clicking and dragging remain out of scope.
