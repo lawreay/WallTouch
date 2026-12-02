@@ -26,7 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     repository_root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(
         description=(
-            "Track an index fingertip, calibrate a projection surface, and move the Windows pointer. "
+            "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
             "Press C to calibrate, P to enable, SPACE to stop, Q to quit."
         )
     )
