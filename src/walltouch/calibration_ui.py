@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-
 from walltouch.calibration import Homography, Point2D, build_homography, map_point
 
 CORNER_LABELS = ("top-left", "top-right", "bottom-right", "bottom-left")
