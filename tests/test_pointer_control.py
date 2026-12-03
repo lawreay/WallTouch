@@ -144,13 +144,15 @@ def test_suspended_pointer_holds_position_and_preserves_filter_history() -> None
     controller = PointerController(backend, smoothing=1.0, dead_zone=0)
     controller.enable()
     controller.update((100, 100), (800, 600))
+    controller.update((101, 100), (800, 600))
+    controller.update((102, 100), (800, 600))
     original_moves = list(backend.moves)
 
-    assert controller.update((700, 500), (800, 600), suspended=True) == (100, 100)
+    assert controller.update((700, 500), (800, 600), suspended=True) == (102, 100)
     assert backend.moves == original_moves
 
-    assert controller.update((102, 100), (800, 600)) == (101, 100)
-    assert backend.moves[-1] == (101, 100)
+    assert controller.update((103, 100), (800, 600)) == (102, 100)
+    assert backend.moves[-1] == (102, 100)
 
 
 def test_tracking_loss_clears_median_history() -> None:
