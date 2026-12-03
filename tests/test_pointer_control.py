@@ -66,7 +66,7 @@ def test_tracking_loss_pauses_pointer_and_resumes_without_reactivation() -> None
     assert controller.enabled
     assert len(backend.moves) == original_move_count
 
-    assert controller.update((200, 200), (800, 600)) == (479, 359)
+    assert controller.update((200, 200), (800, 600)) == (480, 360)
     assert controller.enabled
     assert len(backend.moves) == original_move_count + 1
 
