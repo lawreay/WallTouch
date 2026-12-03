@@ -146,7 +146,9 @@ def run(
             else:
                 status = "C: start calibration | Q or ESC: quit"
 
-            if pointer_controller is not None and pointer_controller.enabled:
+            if pointer_controller is not None and pointer_controller.enabled and mapped_point is None:
+                pointer_status = "POINTER ARMED | waiting for fingertip | SPACE: stop"
+            elif pointer_controller is not None and pointer_controller.enabled:
                 pointer_status = "POINTER ACTIVE | SPACE: emergency stop"
             elif not calibration.is_calibrated:
                 pointer_status = "POINTER OFF | calibrate first"
