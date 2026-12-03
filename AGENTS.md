@@ -33,7 +33,7 @@ Keep these documents synchronized with meaningful architecture, scope, setup, or
 15. Do not implement drag until pinch-to-click reliability is demonstrated on hardware.
 
 ## Current scope
-The current milestone is Phase 4: pinch-to-click. The pure pinch detector is integrated into the live application. Pointer movement uses P; pinch clicks require the separate G activation and must remain off by default. Keep drag, right-click, double-click, multi-hand gestures, shortcuts, and gesture customization out of scope until click reliability is demonstrated.
+The current milestone is Phase 5: reliability and release. Basic pinch-to-click has been owner-verified on the Windows setup, but the full HW-40 to HW-48 regression checklist and quantitative performance measurements remain outstanding. Pointer movement uses P; pinch clicks require the separate G activation and must remain off by default. Keep drag, right-click, double-click, multi-hand gestures, shortcuts, and gesture customization out of scope until the reliability evidence justifies expanding scope.
 
 ## Quality expectations
 - Python 3.11 for the initial Windows development target.
