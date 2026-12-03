@@ -120,11 +120,11 @@ def test_dead_zone_suppresses_sub_threshold_movement() -> None:
     assert result == backend.moves[-1]
 
 
-
 @pytest.mark.parametrize("dead_zone", [float("nan"), float("inf")])
 def test_rejects_non_finite_dead_zone(dead_zone: float) -> None:
     with pytest.raises(ValueError, match="Dead zone"):
         PointerController(FakePointer(), dead_zone=dead_zone)
+
 
 def test_three_sample_median_rejects_single_frame_landmark_spike() -> None:
     backend = FakePointer(size=(800, 600))
