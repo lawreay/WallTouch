@@ -5,12 +5,15 @@ from __future__ import annotations
 import argparse
 import logging
 import time
+from math import isfinite
 from pathlib import Path
 
 import cv2
 
 from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
 from walltouch.camera import Camera, CameraError
+from walltouch.pointer import PointerError, WindowsPointer
+from walltouch.pointer_control import PointerController
 from walltouch.tracking import HandTracker
 from walltouch.visualization import PREVIEW_HEADER_HEIGHT, draw_preview
 
@@ -23,8 +26,8 @@ def build_parser() -> argparse.ArgumentParser:
     repository_root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(
         description=(
-            "Track an index fingertip and calibrate a projection surface. "
-            "Press C to calibrate, Q or ESC to quit."
+            "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
+            "Press C to calibrate, P to enable, SPACE to stop, Q to quit."
         )
     )
     parser.add_argument(
@@ -45,6 +48,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="Virtual projection output height in pixels (default: 720).",
     )
     parser.add_argument(
+        "--pointer-smoothing",
+        type=float,
+        default=0.35,
+        help="Pointer smoothing factor from just above 0 to 1 (default: 0.35).",
+    )
+    parser.add_argument(
+        "--pointer-dead-zone",
+        type=float,
+        default=1.5,
+        help="Minimum desktop movement in pixels before moving (default: 1.5).",
+    )
+    parser.add_argument(
         "--model",
         type=Path,
         default=repository_root / "models" / "hand_landmarker.task",
@@ -57,10 +72,13 @@ def run(
     camera: Camera,
     tracker: HandTracker,
     projection_size: tuple[int, int] = (1280, 720),
+    pointer_smoothing: float = 0.35,
+    pointer_dead_zone: float = 1.5,
 ) -> None:
     """Run webcam tracking and the interactive calibration workflow."""
     calibration = CalibrationSession(output_size=projection_size)
     frame_dimensions = [0, 0]
+    pointer_controller: PointerController | None = None
     previous_frame_time = time.perf_counter()
 
     def on_mouse(event: int, x: int, y: int, _flags: int, _parameter: object) -> None:
@@ -100,6 +118,12 @@ def run(
                 camera_point = (fingertip.x * (frame_width - 1), fingertip.y * (frame_height - 1))
                 mapped_point = calibration.map(camera_point)
 
+            if pointer_controller is not None and pointer_controller.enabled:
+                try:
+                    pointer_controller.update(mapped_point, projection_size)
+                except (PointerError, ValueError) as error:
+                    LOGGER.error("Pointer control stopped: %s", error)
+
             if calibration.collecting:
                 status = (
                     f"CALIBRATION: click {calibration.next_corner_label} corner "
@@ -110,36 +134,76 @@ def run(
             else:
                 status = "C: start calibration | Q or ESC: quit"
 
+            pointer_status = (
+                "POINTER ACTIVE | SPACE: emergency stop"
+                if pointer_controller is not None and pointer_controller.enabled
+                else "POINTER OFF | P: enable"
+            )
             preview = draw_preview(
                 frame,
                 fingertip,
                 fps,
                 calibration_corners=calibration.corners,
                 calibration_status=status,
+                pointer_status=pointer_status,
                 mapped_point=mapped_point,
                 output_size=projection_size,
             )
             cv2.imshow(WINDOW_NAME, preview)
 
             key = cv2.waitKey(1) & 0xFF
+            if ord("A") <= key <= ord("Z"):
+                key = ord(chr(key).lower())
+
             if key == ord("c"):
+                if pointer_controller is not None:
+                    pointer_controller.disable()
                 calibration.begin()
                 LOGGER.info("Calibration started. Click the four surface corners in order.")
             elif key == ord("r"):
+                if pointer_controller is not None:
+                    pointer_controller.disable()
                 calibration.restart()
                 LOGGER.info("Calibration corner selection restarted.")
             elif key in (10, 13) and calibration.collecting:
                 try:
                     calibration.complete()
-                    LOGGER.info("Calibration completed for this session.")
+                    LOGGER.info("Calibration completed. Pointer movement remains disabled.")
                 except ValueError as error:
                     LOGGER.warning("%s", error)
+            elif key == ord("p"):
+                if not calibration.is_calibrated:
+                    LOGGER.warning("Complete projection calibration before enabling the pointer.")
+                    continue
+                try:
+                    if pointer_controller is None:
+                        pointer_controller = PointerController(
+                            WindowsPointer(),
+                            smoothing=pointer_smoothing,
+                            dead_zone=pointer_dead_zone,
+                        )
+                    pointer_controller.enable()
+                    LOGGER.warning(
+                        "DESKTOP POINTER ENABLED. Press SPACE immediately to stop movement."
+                    )
+                except PointerError as error:
+                    LOGGER.error("%s", error)
+            elif key == ord(" "):
+                if pointer_controller is not None:
+                    pointer_controller.disable()
+                LOGGER.info("Desktop pointer movement disabled.")
             elif key == 27 and calibration.collecting:
+                if pointer_controller is not None:
+                    pointer_controller.disable()
                 calibration.cancel()
                 LOGGER.info("Calibration cancelled.")
             elif key in (ord("q"), 27):
+                if pointer_controller is not None:
+                    pointer_controller.disable()
                 break
     finally:
+        if pointer_controller is not None:
+            pointer_controller.disable()
         camera.release()
         tracker.close()
         cv2.destroyAllWindows()
@@ -159,6 +223,12 @@ def main() -> int:
     if args.projection_width <= 1 or args.projection_height <= 1:
         LOGGER.error("Projection width and height must both be greater than one.")
         return 2
+    if not 0.0 < args.pointer_smoothing <= 1.0:
+        LOGGER.error("--pointer-smoothing must be greater than zero and at most one.")
+        return 2
+    if not isfinite(args.pointer_dead_zone) or args.pointer_dead_zone < 0.0:
+        LOGGER.error("--pointer-dead-zone must be a finite, non-negative number.")
+        return 2
 
     camera = Camera(args.camera_index, args.width, args.height)
     try:
@@ -168,7 +238,13 @@ def main() -> int:
         return 1
 
     try:
-        run(camera, tracker, (args.projection_width, args.projection_height))
+        run(
+            camera,
+            tracker,
+            (args.projection_width, args.projection_height),
+            args.pointer_smoothing,
+            args.pointer_dead_zone,
+        )
     except CameraError as error:
         LOGGER.error("%s", error)
         return 1

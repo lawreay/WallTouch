@@ -30,9 +30,9 @@ Keep these documents synchronized with meaningful architecture, scope, setup, or
 12. Do not download model assets silently at runtime. Document the model source and provide a clear missing-asset error.
 
 ## Current scope
-The current milestone is Phase 2: interactive projection calibration. Implement and test four-corner selection, camera-to-projection coordinate mapping, and the calibration preview workflow.
+The current milestone is Phase 3: safe desktop pointer movement. Implement calibrated coordinate mapping to the Windows primary display, smoothing, a dead zone, explicit activation and emergency stop, and tracking-loss shutdown.
 
-Do not implement desktop pointer movement, clicking, dragging, gesture commands, or calibration persistence in Phase 2.
+Do not implement clicking, dragging, gesture commands, or calibration persistence in Phase 3.
 
 ## Quality expectations
 - Python 3.11 for the initial Windows development target.

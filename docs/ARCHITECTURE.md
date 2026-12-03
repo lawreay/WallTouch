@@ -26,7 +26,13 @@ Index fingertip landmark (index 8)
       Homography transform
           |
           v
-      Mapped projection coordinate preview
+      Mapped projection coordinate
+          |
+          v
+      Safety-gated pointer controller
+          |
+          v
+      Windows primary desktop pointer
 ```
 
 The app uses MediaPipe VIDEO mode and supplies monotonically increasing millisecond timestamps for frames. It processes one hand and displays the first detected hand's index fingertip.
@@ -38,7 +44,9 @@ The app uses MediaPipe VIDEO mode and supplies monotonically increasing millisec
 - `visualization.py`: draws fingertip position, coordinates, tracking status, FPS, selected calibration corners, and the mapped projection preview.
 - `calibration.py`: validates four ordered camera-frame corners, builds a perspective homography, and maps camera pixel points into projection coordinates.
 - `calibration_ui.py`: manages the four-corner calibration session state and prevents incomplete or out-of-frame selections.
-- `main.py`: parses CLI options and coordinates startup, frame processing, calibration input, and shutdown.
+- `pointer_control.py`: maps projection coordinates to desktop coordinates, applies exponential smoothing and a movement dead zone, and disarms on tracking loss or backend failure.
+- `pointer.py`: provides the Windows `user32` adapter for reading primary-display dimensions and moving the pointer.
+- `main.py`: parses CLI options and coordinates startup, frame processing, calibration input, pointer activation, emergency stop, and shutdown.
 
 ## 4. Coordinate systems
 MediaPipe returns normalized coordinates in the range 0 to 1. Convert them to camera-frame pixels using the exact frame width and height before applying calibration. The preview frame is mirrored before detection, so calibration points must be captured in that same mirrored coordinate space.
@@ -52,7 +60,7 @@ Press C to start. Click the four visible projection-surface corners in the camer
 
 The status header is rendered outside the camera image so it does not change camera-pixel click coordinates or hide the image's top edge. The virtual output defaults to 1280 x 720 and can be configured with `--projection-width` and `--projection-height`.
 
-Calibration is held in memory for the current application session only. It is not persisted, and it does not control the operating-system pointer.
+Calibration is held in memory for the current application session only. It is not persisted. After calibration, press P in the focused preview window to enable pointer movement. Press Space for an immediate software stop. Pointer movement also disarms automatically when tracking is lost, calibration is restarted, or the application exits.
 
 Calibration requires exactly four finite, distinct points forming a convex, non-degenerate quadrilateral. A valid convex quadrilateral can still be ordered incorrectly, so the interactive workflow guides the user through corner selection in sequence. Camera movement after calibration invalidates the transform; restart calibration if the camera moves.
 
@@ -63,8 +71,10 @@ The model is a separate `.task` asset. It is downloaded explicitly by `scripts/d
 
 OpenCV supplies camera capture and the desktop preview. Convert camera frames from BGR to RGB before passing them to MediaPipe. Use VIDEO mode for temporal tracking and monotonically increasing timestamps.
 
-## 7. Future interaction safety
-Desktop input is a separate capability and must remain disabled until explicitly enabled by the user. Include a clear stop control. Tracking loss must not leave a mouse button held down. Gesture recognition must use thresholds, dwell/debounce rules, and state transitions to avoid accidental clicks.
+## 7. Pointer movement and interaction safety
+Pointer movement is supported on Windows only and targets the primary display. It remains disabled at startup. The user must complete calibration and press P in the focused preview window to arm movement. Space disables movement; tracking loss, calibration restart, backend failure, and application shutdown also disarm it. The controller clamps mapped coordinates to desktop bounds, applies exponential smoothing, and ignores movements smaller than the configured dead zone.
+
+This phase does not generate clicks or keystrokes and does not support selecting a secondary monitor. Click and drag gestures require a separate future phase with explicit state transitions and release guarantees.
 
 ## 8. Privacy and security
 - Camera frames are processed locally and are not recorded or uploaded by WallTouch by default.

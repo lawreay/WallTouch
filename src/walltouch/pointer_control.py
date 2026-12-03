@@ -1,0 +1,114 @@
+"""Safety-gated mapping and smoothing for desktop pointer movement."""
+
+from __future__ import annotations
+
+from math import hypot, isfinite
+from typing import Protocol
+
+from walltouch.calibration import Point2D
+
+
+class PointerBackend(Protocol):
+    """Operating-system pointer operations required by the controller."""
+
+    def screen_size(self) -> tuple[int, int]:
+        """Return desktop dimensions in pixels."""
+
+    def move_to(self, x: int, y: int) -> None:
+        """Move the desktop pointer to an absolute pixel coordinate."""
+
+
+class PointerController:
+    """Map calibrated projection points to a safely gated desktop pointer."""
+
+    def __init__(
+        self,
+        backend: PointerBackend,
+        smoothing: float = 0.35,
+        dead_zone: float = 1.5,
+    ) -> None:
+        if not 0.0 < smoothing <= 1.0:
+            raise ValueError("Smoothing must be greater than zero and at most one.")
+        if not isfinite(dead_zone) or dead_zone < 0.0:
+            raise ValueError("Dead zone must be a finite, non-negative number.")
+
+        self._backend = backend
+        self._smoothing = smoothing
+        self._dead_zone = dead_zone
+        self._enabled = False
+        self._filtered: tuple[float, float] | None = None
+        self._last_sent: tuple[int, int] | None = None
+
+    @property
+    def enabled(self) -> bool:
+        """Whether pointer movement is currently armed."""
+        return self._enabled
+
+    def enable(self) -> None:
+        """Arm pointer movement and reset previous smoothing state."""
+        self._reset()
+        self._enabled = True
+
+    def disable(self) -> None:
+        """Disarm pointer movement and discard smoothing history."""
+        self._enabled = False
+        self._reset()
+
+    def update(
+        self,
+        mapped_point: Point2D | None,
+        projection_size: tuple[int, int],
+    ) -> tuple[int, int] | None:
+        """Move the pointer for a mapped point, or disarm on tracking loss."""
+        if not self._enabled:
+            return None
+        if mapped_point is None:
+            self.disable()
+            return None
+
+        projection_width, projection_height = projection_size
+        if projection_width <= 1 or projection_height <= 1:
+            raise ValueError("Projection dimensions must both be greater than one.")
+
+        try:
+            screen_width, screen_height = self._backend.screen_size()
+            if screen_width <= 1 or screen_height <= 1:
+                raise ValueError("Desktop dimensions must both be greater than one.")
+
+            mapped_x, mapped_y = mapped_point
+            target_x = round(mapped_x / (projection_width - 1) * (screen_width - 1))
+            target_y = round(mapped_y / (projection_height - 1) * (screen_height - 1))
+            target = (
+                min(max(target_x, 0), screen_width - 1),
+                min(max(target_y, 0), screen_height - 1),
+            )
+
+            if self._filtered is None:
+                filtered = (float(target[0]), float(target[1]))
+            else:
+                filtered = (
+                    self._filtered[0] + self._smoothing * (target[0] - self._filtered[0]),
+                    self._filtered[1] + self._smoothing * (target[1] - self._filtered[1]),
+                )
+            self._filtered = filtered
+
+            candidate = (round(filtered[0]), round(filtered[1]))
+            if self._last_sent is not None:
+                distance = hypot(
+                    candidate[0] - self._last_sent[0],
+                    candidate[1] - self._last_sent[1],
+                )
+                if distance < self._dead_zone:
+                    return self._last_sent
+
+            self._backend.move_to(*candidate)
+        except Exception:
+            self.disable()
+            raise
+
+        self._last_sent = candidate
+        return candidate
+
+    def _reset(self) -> None:
+        self._filtered = None
+        self._last_sent = None
