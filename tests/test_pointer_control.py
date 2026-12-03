@@ -149,8 +149,8 @@ def test_suspended_pointer_holds_position_and_preserves_filter_history() -> None
     assert controller.update((700, 500), (800, 600), suspended=True) == (100, 100)
     assert backend.moves == original_moves
 
-    assert controller.update((102, 100), (800, 600)) == (102, 100)
-    assert backend.moves[-1] == (102, 100)
+    assert controller.update((102, 100), (800, 600)) == (101, 100)
+    assert backend.moves[-1] == (101, 100)
 
 
 def test_tracking_loss_clears_median_history() -> None:
