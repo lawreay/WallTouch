@@ -64,7 +64,7 @@ The current default normalized thresholds are 0.35 to engage and 0.55 to release
 ## Remaining Phase 4 rules
 
 - Integrate gesture updates only while pointer movement is explicitly armed.
-- Reset gesture state when tracking is unavailable or interaction is disarmed.
+- Cancel the current gesture on tracking loss or disarm, and require a stable release before accepting another pinch.
 - Add a fake mouse backend and unit tests before enabling real OS mouse-button events.
 - Guarantee mouse-button release on tracking loss, Space, calibration restart, backend failure, and shutdown.
 - Do not implement drag until pinch-to-click has passed hardware testing.
