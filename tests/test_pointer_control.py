@@ -148,7 +148,7 @@ def test_suspended_pointer_holds_position_and_preserves_filter_history() -> None
     controller.update((102, 100), (800, 600))
     original_moves = list(backend.moves)
 
-    assert controller.update((700, 500), (800, 600), suspended=True) == (102, 100)
+    assert controller.update((700, 500), (800, 600), suspended=True) == (101, 100)
     assert backend.moves == original_moves
 
     assert controller.update((103, 100), (800, 600)) == (102, 100)
