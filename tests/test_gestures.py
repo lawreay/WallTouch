@@ -127,6 +127,7 @@ def test_rejects_invalid_configuration(kwargs: dict[str, object], message: str) 
     with pytest.raises(ValueError, match=message):
         PinchClickDetector(**kwargs)
 
+
 def test_pointer_is_suppressed_while_pinch_is_engaging_or_held() -> None:
     detector = PinchClickDetector(activation_frames=2)
 
