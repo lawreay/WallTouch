@@ -21,6 +21,18 @@ LOGGER = logging.getLogger("walltouch")
 WINDOW_NAME = "WallTouch - Hand Tracking"
 
 
+def pointer_activation_error(
+    is_calibrated: bool,
+    mapped_point: tuple[float, float] | None,
+) -> str | None:
+    """Explain why pointer activation cannot proceed in the current frame."""
+    if not is_calibrated:
+        return "Complete projection calibration before enabling the pointer."
+    if mapped_point is None:
+        return "No fingertip detected. Move your hand into view, then press P to enable the pointer."
+    return None
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Create the command-line interface."""
     repository_root = Path(__file__).resolve().parents[2]
@@ -134,11 +146,14 @@ def run(
             else:
                 status = "C: start calibration | Q or ESC: quit"
 
-            pointer_status = (
-                "POINTER ACTIVE | SPACE: emergency stop"
-                if pointer_controller is not None and pointer_controller.enabled
-                else "POINTER OFF | P: enable"
-            )
+            if pointer_controller is not None and pointer_controller.enabled:
+                pointer_status = "POINTER ACTIVE | SPACE: emergency stop"
+            elif not calibration.is_calibrated:
+                pointer_status = "POINTER OFF | calibrate first"
+            elif mapped_point is None:
+                pointer_status = "POINTER OFF | show hand, then press P"
+            else:
+                pointer_status = "POINTER OFF | P: enable"
             preview = draw_preview(
                 frame,
                 fingertip,
@@ -172,8 +187,12 @@ def run(
                 except ValueError as error:
                     LOGGER.warning("%s", error)
             elif key == ord("p"):
-                if not calibration.is_calibrated:
-                    LOGGER.warning("Complete projection calibration before enabling the pointer.")
+                activation_error = pointer_activation_error(
+                    calibration.is_calibrated,
+                    mapped_point,
+                )
+                if activation_error is not None:
+                    LOGGER.warning("%s", activation_error)
                     continue
                 try:
                     if pointer_controller is None:
