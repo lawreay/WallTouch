@@ -8,13 +8,13 @@ Initial target: Windows 10/11, Python 3.11, webcam, projector, and a flat projec
 
 ## Project status
 
-**Phase 3 complete on the owner's tested setup. Phase 4: pinch-to-click in progress.**
+**Phase 4 pinch-to-click is implemented and owner-verified. Phase 5 reliability work is in progress.**
 
 The application opens a webcam, tracks the index fingertip, calibrates the projected surface, and moves the Windows desktop pointer after explicit activation. During temporary tracking loss, pointer movement pauses and resumes automatically when tracking returns. Space remains the emergency stop.
 
-The owner has verified calibration, calibration restart, pointer activation, and automatic pointer recovery. Quantitative latency, jitter, and full-surface accuracy measurements remain outstanding.
+The owner has verified calibration, calibration restart, pointer activation, and automatic pointer recovery. The preview now reports rolling FPS and mapped fingertip variation. Quantitative end-to-end latency, full-surface calibration accuracy, and broader lighting tests remain outstanding.
 
-Phase 4 now includes a unit-tested pinch state machine and live left-click integration. Pointer movement is armed with P; pinch clicks require the separate G activation. Each stable pinch generates one left click, with a guaranteed release attempt. Physical click reliability and threshold tuning still require owner testing. Drag is deferred until click reliability is demonstrated.
+Phase 4 now includes a unit-tested pinch state machine and live left-click integration. Pointer movement is armed with P; pinch clicks require the separate G activation. Each stable pinch generates one left click, with a guaranteed release attempt. The owner confirmed that basic pinch-to-click works on the Windows setup. The full HW-40 to HW-48 regression checklist and threshold characterization remain outstanding. Drag is deferred until the complete reliability checks pass.
 
 ## Technology
 

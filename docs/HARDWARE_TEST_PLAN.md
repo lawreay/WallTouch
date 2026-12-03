@@ -8,6 +8,18 @@ Automated tests cannot prove camera visibility, projection geometry, or real-roo
 - Projector and flat projection surface.
 - Stable camera mount and normal classroom lighting.
 
+## Phase 5 - Runtime performance diagnostics
+
+| ID | Test | Procedure | Expected result |
+|---|---|---|---|
+| HW-50 | Rolling FPS | Run the application for at least two minutes after camera startup | FPS display settles and updates without freezing |
+| HW-51 | Stationary fingertip variation | Calibrate, hold the index fingertip still near the center of the projection, and observe the variation value for 10 seconds | Value remains bounded and does not drift continuously |
+| HW-52 | Tracking loss reset | Move the hand out of view, then return it | Variation returns to awaiting samples and repopulates after tracking resumes |
+| HW-53 | Deliberate movement | Move the fingertip around the surface | Variation increases during movement; do not interpret it as stationary jitter |
+| HW-54 | Lighting comparison | Repeat HW-50 and HW-51 in bright and dim room conditions | Record FPS and stationary variation for each condition |
+
+The preview's FPS is a rolling processing-loop estimate. It is not end-to-end pointer latency. Fingertip variation is the RMS radial deviation of mapped points and should only be measured while holding the fingertip still. These diagnostics are in-memory only.
+
 ## Phase 1 - Webcam and tracking
 
 | ID | Test | Procedure | Expected result |

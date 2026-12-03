@@ -10,7 +10,7 @@ import numpy as np
 from walltouch.calibration import Point2D
 from walltouch.tracking import FingerPoint
 
-PREVIEW_HEADER_HEIGHT = 76
+PREVIEW_HEADER_HEIGHT = 96
 
 
 def draw_preview(
@@ -22,6 +22,7 @@ def draw_preview(
     pointer_status: str | None = None,
     mapped_point: Point2D | None = None,
     output_size: tuple[int, int] | None = None,
+    performance_status: str | None = None,
 ) -> np.ndarray:
     """Draw tracking status, calibration selections, and mapped output preview."""
     frame_height, frame_width = frame.shape[:2]
@@ -73,14 +74,26 @@ def draw_preview(
     )
     cv2.putText(
         preview,
-        f"FPS: {fps:.1f}  |  G: arm/disarm clicks  SPACE: stop  Q: quit",
-        (18, 58),
+        "P: pointer  G: clicks  SPACE: stop  Q: quit",
+        (18, 55),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.48,
         (235, 235, 235),
         1,
         cv2.LINE_AA,
     )
+    performance_label = performance_status or f"FPS: {fps:.1f}"
+    if performance_label:
+        cv2.putText(
+            preview,
+            performance_label[:110],
+            (18, 82),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.48,
+            (190, 210, 230),
+            1,
+            cv2.LINE_AA,
+        )
 
     if calibration_corners:
         points = np.asarray(
