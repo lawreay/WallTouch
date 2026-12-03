@@ -29,7 +29,9 @@ def pointer_activation_error(
     if not is_calibrated:
         return "Complete projection calibration before enabling the pointer."
     if mapped_point is None:
-        return "No fingertip detected. Move your hand into view, then press P to enable the pointer."
+        return (
+            "No fingertip detected. Move your hand into view, then press P to enable the pointer."
+        )
     return None
 
 
@@ -146,7 +148,11 @@ def run(
             else:
                 status = "C: start calibration | Q or ESC: quit"
 
-            if pointer_controller is not None and pointer_controller.enabled and mapped_point is None:
+            if (
+                pointer_controller is not None
+                and pointer_controller.enabled
+                and mapped_point is None
+            ):
                 pointer_status = "POINTER ARMED | waiting for fingertip | SPACE: stop"
             elif pointer_controller is not None and pointer_controller.enabled:
                 pointer_status = "POINTER ACTIVE | SPACE: emergency stop"
