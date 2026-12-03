@@ -75,6 +75,12 @@ The current default normalized thresholds are 0.35 to engage and 0.55 to release
 - Do not implement drag until pinch-to-click has passed hardware testing.
 - Do not add dependencies for gesture math; the existing landmark data and Python standard library are sufficient.
 
+## Phase 5 runtime diagnostics
+
+The preview displays a rolling frame rate and mapped fingertip variation over the latest 30 frames. The fingertip variation is the RMS radial deviation in projection pixels around the sample centroid. To get a useful stationary measurement, keep the index fingertip still after calibration; deliberate hand movement will increase the displayed value. Tracking loss clears the variation samples. Metrics remain in memory only and are not logged or uploaded.
+
+The displayed frame rate is a rolling processing-loop estimate, not end-to-end pointer latency. Latency still requires a separate physical measurement method. Do not interpret a single jitter reading as a calibrated accuracy result.
+
 ## Automated checks
 
 Run before pushing:
