@@ -44,9 +44,10 @@ The application processes one hand. The detector runs locally. Gesture recogniti
 - `calibration.py`: validates four ordered camera-frame corners, builds a perspective homography, and maps camera pixels into projection coordinates.
 - `calibration_ui.py`: manages four-corner selection, restart, and cancel.
 - `pointer_control.py`: maps projection coordinates to desktop coordinates, applies smoothing/dead-zone behavior, and pauses movement during temporary tracking loss without disarming.
-- `pointer.py`: provides the Windows `user32` adapter for pointer movement. Mouse-button operations are a later Phase 4 integration step.
+- `pointer.py`: provides the Windows `user32` adapter for pointer movement and primary mouse-button down/up operations.
+- `pointer_control.py`: contains the safety-gated pointer mapper and `MouseClickController`, which guarantees a release attempt after each press and retains pending-release state if release fails.
 - `gestures.py`: contains `PinchClickDetector`, a pure state machine. It must not import OpenCV, MediaPipe, or Windows APIs.
-- `main.py`: coordinates startup, frame processing, calibration, pointer activation, gesture updates, stop, and shutdown. Live gesture integration is not implemented yet.
+- `main.py`: coordinates startup, frame processing, calibration, pointer activation, separately gated gesture activation, stop, and shutdown.
 
 Keep gesture math and state transitions independently unit-testable. Keep OS input behind a small backend protocol so tests can use a fake backend.
 
@@ -90,7 +91,9 @@ A degenerate or non-finite hand scale is rejected. The original `HandTracker.det
 
 These are starting values, not validated sensitivity settings. They must be tuned using real camera samples before live click integration.
 
-The current increment does not connect the state machine to the live application and does not generate mouse-button events. The next step is live integration gated by explicit pointer activation, followed by a Windows mouse-button adapter with guaranteed release on tracking loss, Space, calibration restart, backend failure, and shutdown.
+The live application updates the detector from the same hand observation used for pointer movement. Press P to arm pointer movement, then G to separately arm pinch clicks. Space, calibration restart, application shutdown, tracking loss, and pointer/click errors reset the detector. A stable release is required after reset before a new pinch can trigger.
+
+`MouseClickController` sends a left-button down followed by an up in a `finally` path. If release fails, it retains a pending-release flag so later stop/shutdown paths can retry. It does not hold the button across frames. Automated fake-backend tests cover normal click, press failure, release failure, retry, and no-op release.
 
 Drag is a separate, gated step. Do not add drag until pinch-to-click is reliable in physical testing. Right-click, double-click, multi-hand gestures, shortcuts, and user-configurable gesture mapping are out of scope for the first Phase 4 increment.
 
