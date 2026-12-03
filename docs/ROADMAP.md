@@ -109,7 +109,7 @@ The current normalized thresholds (engage 0.35, release 0.55) and frame counts (
 
 ### Step 4.2 - Safe click integration
 
-- [x] Extend the Windows pointer adapter with explicit left-button down and up operations.
+- [x] Extend the Windows pointer adapter with explicit left-button down and up operations using checked Windows `SendInput` calls.
 - [x] Attempt button release on tracking loss, Space, calibration restart, backend failure, and application shutdown whenever a press may remain active.
 - [x] Generate one click per completed pinch cycle; do not generate repeated clicks while the fingers remain pinched.
 - [x] Show click arming and pinch readiness state in the preview.
