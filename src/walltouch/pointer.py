@@ -36,3 +36,11 @@ class WindowsPointer:
             raise PointerError(
                 f"Windows could not move the pointer (error code {error_code})."
             )
+
+    def left_button_down(self) -> None:
+        """Press the primary mouse button."""
+        self._user32.mouse_event(0x0002, 0, 0, 0, 0)
+
+    def left_button_up(self) -> None:
+        """Release the primary mouse button."""
+        self._user32.mouse_event(0x0004, 0, 0, 0, 0)
