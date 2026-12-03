@@ -37,7 +37,7 @@ The checked items reflect owner-reported hardware verification. Quantitative per
 
 ## Phase 4 - Pinch-to-click
 
-The click implementation is integrated but has not been physically verified. Run these tests on the owner's Windows computer with the projector and webcam. Arm pointer movement with P, then arm clicks separately with G. The preview must show the release/readiness state before testing pinch activation:
+The owner confirmed on 2026-12-03 that pinch-to-click worked on the Windows setup. The individual regression cases below have not yet been recorded, so keep them as the repeatable verification checklist. Run them on the owner's Windows computer with the projector and webcam. Arm pointer movement with P, then arm clicks separately with G. The preview must show the release/readiness state before testing pinch activation:
 
 | ID | Test | Procedure | Expected result |
 |---|---|---|---|
