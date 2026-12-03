@@ -103,7 +103,7 @@ Phase 4 is deliberately incremental. The first deliverable is a reliable pinch-t
 - [x] Provide an explicit disabled input and tracking-loss reset that requires a stable release before re-arming.
 - [x] Add automated tests for noise, invalid inputs, tracking loss, disabled state, and repeated-click prevention.
 - [x] Integrate the gesture state machine into the live application and gate it on explicit pointer activation.
-- [ ] Validate pinch thresholds and false-positive behavior using real camera samples.
+- [ ] Validate pinch thresholds and false-positive behavior across varied real camera samples.
 
 The current normalized thresholds (engage 0.35, release 0.55) and frame counts (3 to engage, 2 to release) are provisional defaults, not hardware-validated sensitivity settings. Press G only after P to arm pinch clicks; Space disarms both pointer and click input. The detector requires a stable release after being armed or after tracking loss.
 
@@ -113,7 +113,7 @@ The current normalized thresholds (engage 0.35, release 0.55) and frame counts (
 - [x] Attempt button release on tracking loss, Space, calibration restart, backend failure, and application shutdown whenever a press may remain active.
 - [x] Generate one click per completed pinch cycle; do not generate repeated clicks while the fingers remain pinched.
 - [x] Show click arming and pinch readiness state in the preview.
-- [ ] Verify click behavior on the owner's Windows setup before considering drag.
+- [x] Verify basic pinch-to-click behavior on the owner's Windows setup (owner-reported successful test, 2026-12-03).
 
 ### Step 4.3 - Drag (gated)
 
@@ -123,10 +123,14 @@ The current normalized thresholds (engage 0.35, release 0.55) and frame counts (
 
 **Explicitly excluded from the first Phase 4 increment:** right-click, double-click, multi-hand gestures, system shortcuts, gesture customization UI, and drag until click reliability is demonstrated.
 
-**Exit criteria:** pinch-to-click is intentional, repeatable, debounced, and always releases the mouse button safely during physical testing.
+**Owner verification (2026-12-03):** the owner reports that pinch-to-click worked on the Windows setup. The detailed HW-40 to HW-48 regression cases have not been individually recorded, and threshold/false-positive characterization remains outstanding. Do not treat the single confirmation as evidence that all lighting, tracking-loss, and emergency-stop edge cases have been exhaustively tested.
+
+**Exit criteria:** basic pinch-to-click is owner-verified. Broader reliability characterization remains in Phase 5; drag stays gated until the interaction has passed the full regression checklist.
 
 ## Phase 5 - Reliability and release
 
+- [ ] Complete and record the Phase 4 HW-40 to HW-48 pinch-click regression checklist.
+- [ ] Validate pinch thresholds and false-positive behavior across real camera samples and different lighting conditions.
 - [ ] Test different lighting and projection conditions.
 - [ ] Measure sustained FPS, pointer latency, jitter, and calibration accuracy.
 - [ ] Test camera placement and viewing angles.
