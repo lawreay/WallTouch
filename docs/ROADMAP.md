@@ -132,7 +132,8 @@ The current normalized thresholds (engage 0.35, release 0.55) and frame counts (
 - [ ] Complete and record the Phase 4 HW-40 to HW-48 pinch-click regression checklist.
 - [ ] Validate pinch thresholds and false-positive behavior across real camera samples and different lighting conditions.
 - [ ] Test different lighting and projection conditions.
-- [ ] Measure sustained FPS, pointer latency, jitter, and calibration accuracy.
+- [x] Add rolling in-memory FPS and fingertip-variation diagnostics to the live preview.
+- [ ] Measure sustained FPS across lighting conditions, pointer latency, jitter, and calibration accuracy.
 - [ ] Test camera placement and viewing angles.
 - [ ] Document supported hardware and known limitations.
 - [ ] Package the application for the supported Windows environment.
