@@ -3,6 +3,7 @@
 This roadmap is the delivery plan. Work should proceed in order, and later phases must not be pulled into the current milestone without an explicit scope decision.
 
 ## Phase 0 - Project foundation
+
 - [x] Create the GitHub repository.
 - [x] Add project brief and development documentation.
 - [x] Add Python project configuration and pinned dependency strategy.
@@ -14,6 +15,7 @@ This roadmap is the delivery plan. Work should proceed in order, and later phase
 ## Phase 1 - Webcam and hand tracking
 
 ### Implementation
+
 - [x] Open a webcam with configurable device index and requested resolution.
 - [x] Display a live mirrored preview.
 - [x] Detect one hand using MediaPipe Tasks.
@@ -25,70 +27,104 @@ This roadmap is the delivery plan. Work should proceed in order, and later phase
 - [x] Add an explicit, checksum-verified model download script.
 
 ### Hardware verification
+
 - [x] Confirm the webcam opens on the owner's Windows computer.
 - [x] Confirm fingertip marker follows the index finger.
 - [x] Confirm tracking recovers after the hand leaves the frame.
 - [x] Confirm clean shutdown and camera release.
-- [ ] Test and record performance under multiple lighting conditions.
+- [ ] Measure performance under multiple lighting conditions.
 
 **Observed performance:** approximately 15-25 FPS during initial webcam testing. This is an initial observation, not a sustained benchmark.
 
 **Exit criteria:** the owner can move a hand through the camera view and observe a stable fingertip marker without frequent false detections or crashes.
 
-**Explicitly excluded:** projection calibration, OS mouse movement, clicks, dragging, and gesture commands.
-
 ## Phase 2 - Projection calibration
 
 ### Coordinate mathematics
+
 - [x] Validate exactly four finite, distinct corners.
 - [x] Reject non-convex, degenerate, or too-small quadrilaterals.
 - [x] Calculate camera-to-projection homography.
 - [x] Map points and test corner and interior coordinates.
 
-### Interactive workflow implementation
+### Interactive workflow
+
 - [x] Guide selection of four visible surface corners in the required order.
 - [x] Draw numbered corner markers and the selected quadrilateral.
 - [x] Show the mapped fingertip coordinate and relative position in a virtual output preview.
 - [x] Add restart and cancel controls.
-- [x] Keep calibration in memory only; no persistence or OS pointer control.
+- [x] Keep calibration in memory only; no persistence.
 
-### Hardware verification - pending
-- [ ] Confirm the projected surface is visible in the webcam preview.
-- [ ] Select all four corners in order and complete calibration.
-- [ ] Verify the fingertip maps consistently across the projection area.
-- [ ] Repeat calibration after moving the camera and verify the previous mapping is discarded.
+### Hardware verification
 
-**Exit criteria:** fingertip coordinates map consistently to the projected rectangle from the intended camera position.
+- [x] Confirm the owner can select all four corners and complete calibration.
+- [x] Confirm calibration restart clears the previous selections and allows a fresh calibration.
+- [x] Confirm the calibrated mapping works during pointer use.
+- [ ] Record quantitative mapping accuracy across the full projected surface.
 
-## Phase 3 - Pointer movement
+**Exit criteria:** the owner can calibrate the projected surface, restart calibration, and use the mapping consistently in the tested setup. Quantitative accuracy measurement remains a later reliability task.
+
+## Phase 3 - Safe pointer movement
 
 ### Implementation
+
 - [x] Convert calibrated fingertip coordinates to Windows primary-display coordinates.
 - [x] Clamp pointer coordinates to desktop bounds.
-- [x] Add configurable exponential smoothing and dead-zone behavior.
+- [x] Add configurable exponential smoothing and a movement dead zone.
 - [x] Keep pointer movement disabled until the user presses P after calibration.
-- [x] Add Space emergency stop and automatic disarming on tracking loss, calibration restart, backend failure, and shutdown.
-- [x] Add automated tests for mapping, clamping, smoothing, dead-zone behavior, and safety state.
+- [x] Add Space emergency stop.
+- [x] Pause movement during temporary tracking loss without disarming the pointer; resume automatically when the fingertip returns.
+- [x] Disarm on calibration restart, backend failure, and application shutdown.
+- [x] Add automated tests for mapping, clamping, smoothing, dead-zone behavior, activation preconditions, and tracking-loss recovery.
 
-### Hardware verification - pending
-- [ ] Confirm pointer movement matches the projected surface on the primary display.
-- [ ] Confirm Space stops movement immediately.
-- [ ] Confirm tracking loss disarms movement and requires reactivation.
-- [ ] Measure end-to-end latency and pointer jitter.
+### Hardware verification
 
-**Exit criteria:** pointer movement is usable on the supported display configuration and can be stopped immediately.
+- [x] Confirm pointer movement follows the calibrated projected surface in the owner's setup.
+- [x] Confirm P enables pointer movement only after calibration and with a visible fingertip.
+- [x] Confirm Space stops movement.
+- [x] Confirm tracking loss pauses movement and tracking recovery resumes it without another P press.
+- [x] Confirm calibration restart and reactivation work.
+- [ ] Measure end-to-end latency and pointer jitter quantitatively.
+
+**Owner verification:** the owner reports that calibration, restart, pointer activation, and automatic recovery are working correctly on the test setup. Quantitative latency and jitter measurements have not been recorded.
+
+**Exit criteria:** met for the current Phase 3 scope on the owner's tested setup. Quantitative performance measurement remains part of Phase 5 reliability work.
 
 ## Phase 4 - Touch gestures
-- [ ] Define a deliberate pinch-to-click gesture.
-- [ ] Add click debounce and release behavior.
-- [ ] Add drag behavior only after click reliability is demonstrated.
-- [ ] Prevent accidental repeated clicks.
-- [ ] Provide clear interaction state feedback.
 
-**Exit criteria:** clicks and drags are intentional and repeatable during physical testing.
+Phase 4 is deliberately incremental. The first deliverable is a reliable pinch-to-click interaction, not a complete gesture vocabulary.
+
+### Step 4.1 - Gesture signal and state machine
+
+- [ ] Extend hand observations to expose the thumb tip and index fingertip while retaining the existing fingertip tracking interface where practical.
+- [ ] Calculate normalized thumb-index distance using hand-relative scale so the gesture is less sensitive to camera distance.
+- [ ] Implement a pure, testable pinch state machine with separate engage and release thresholds (hysteresis).
+- [ ] Require a short stable hold before click activation and a stable release before another click can occur.
+- [ ] Ignore gesture input when pointer movement is disarmed or hand tracking is unavailable.
+- [ ] Add tests for noise, threshold boundaries, tracking loss during a pinch, and repeated-click prevention.
+
+### Step 4.2 - Safe click integration
+
+- [ ] Extend the Windows pointer adapter with explicit left-button down and up operations.
+- [ ] Guarantee button release on tracking loss, Space, calibration restart, backend failure, and application shutdown.
+- [ ] Generate one click per completed pinch cycle; do not generate repeated clicks while the fingers remain pinched.
+- [ ] Show clear pinch/click state feedback in the preview.
+- [ ] Verify click behavior on the owner's Windows setup before considering drag.
+
+### Step 4.3 - Drag (gated)
+
+- [ ] Define a separate deliberate drag interaction only after pinch-to-click is reliable.
+- [ ] Guarantee release on every cancellation and failure path.
+- [ ] Test accidental drag prevention and recovery.
+
+**Explicitly excluded from the first Phase 4 increment:** right-click, double-click, multi-hand gestures, system shortcuts, gesture customization UI, and drag until click reliability is demonstrated.
+
+**Exit criteria:** pinch-to-click is intentional, repeatable, debounced, and always releases the mouse button safely during physical testing.
 
 ## Phase 5 - Reliability and release
+
 - [ ] Test different lighting and projection conditions.
+- [ ] Measure sustained FPS, pointer latency, jitter, and calibration accuracy.
 - [ ] Test camera placement and viewing angles.
 - [ ] Document supported hardware and known limitations.
 - [ ] Package the application for the supported Windows environment.
@@ -97,4 +133,5 @@ This roadmap is the delivery plan. Work should proceed in order, and later phase
 **Exit criteria:** a reproducible release can be installed and used without a development environment.
 
 ## Change control
+
 Any feature that does not support the current phase's exit criteria should be deferred. Update this roadmap when scope or evidence changes.

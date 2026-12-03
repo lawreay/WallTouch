@@ -55,16 +55,20 @@ def test_smoothing_reduces_large_pointer_jumps() -> None:
     assert backend.moves[-1] == (960, 540)
 
 
-def test_tracking_loss_disables_pointer_and_requires_reactivation() -> None:
+def test_tracking_loss_pauses_pointer_and_resumes_without_reactivation() -> None:
     backend = FakePointer()
-    controller = PointerController(backend)
+    controller = PointerController(backend, smoothing=1.0)
     controller.enable()
     controller.update((100, 100), (800, 600))
+    original_move_count = len(backend.moves)
 
     assert controller.update(None, (800, 600)) is None
-    assert not controller.enabled
-    assert controller.update((200, 200), (800, 600)) is None
-    assert len(backend.moves) == 1
+    assert controller.enabled
+    assert len(backend.moves) == original_move_count
+
+    assert controller.update((200, 200), (800, 600)) == (480, 360)
+    assert controller.enabled
+    assert len(backend.moves) == original_move_count + 1
 
 
 def test_disable_resets_smoothing_state() -> None:

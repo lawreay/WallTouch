@@ -59,11 +59,13 @@ class PointerController:
         mapped_point: Point2D | None,
         projection_size: tuple[int, int],
     ) -> tuple[int, int] | None:
-        """Move the pointer for a mapped point, or disarm on tracking loss."""
+        """Move for a mapped point; pause without disarming when tracking is temporarily lost."""
         if not self._enabled:
             return None
         if mapped_point is None:
-            self.disable()
+            # Keep the explicit user activation armed; simply pause movement.
+            # The next detected fingertip can resume movement without another P press.
+            self._reset()
             return None
 
         projection_width, projection_height = projection_size
