@@ -43,7 +43,7 @@ Optional arguments include `--camera-index`, `--width`, `--height`, `--projectio
 2. Click the projected surface corners in top-left, top-right, bottom-right, bottom-left order.
 3. Press Enter to complete calibration.
 4. Press P with a visible fingertip to arm pointer movement.
-5. Press G to separately arm pinch-to-click. Keep the thumb and index finger apart until the preview reports that the detector is ready.
+5. Press G to separately arm pinch-to-click. Keep the thumb and index finger apart until the preview no longer says "release fingers to re-arm".
 6. Press G again to disarm pinch clicks.
 7. Press Space to disarm pointer movement and pinch clicks immediately.
 8. If tracking is temporarily lost, movement pauses while the pointer remains armed; movement resumes automatically when the fingertip returns.
