@@ -37,16 +37,16 @@ The checked items reflect owner-reported hardware verification. Quantitative per
 
 ## Phase 4 - Pinch-to-click
 
-Run these tests only after the Phase 4 click implementation is integrated:
+The click implementation is integrated but has not been physically verified. Run these tests on the owner's Windows computer with the projector and webcam. Arm pointer movement with P, then arm clicks separately with G. The preview must show the release/readiness state before testing pinch activation:
 
 | ID | Test | Procedure | Expected result |
 |---|---|---|---|
 | HW-40 | Idle hand | Keep thumb and index apart while moving pointer | No click |
-| HW-41 | Intentional pinch | Bring thumb and index together and hold briefly | Exactly one left click |
+| HW-41 | Intentional pinch | After the preview is ready, bring thumb and index together and hold briefly | Exactly one left click |
 | HW-42 | Held pinch | Keep fingers together for several seconds | No repeated clicks |
 | HW-43 | Release and repeat | Separate fingers, then pinch again | Exactly one additional click |
 | HW-44 | Tracking loss during pinch | Start a pinch, then move hand out of view | Any held mouse button is released; no stuck click |
-| HW-45 | Emergency stop | Arm pointer, then press Space during/after pinch | Pointer is disarmed and mouse button is up |
+| HW-45 | Emergency stop | Arm pointer with P, clicks with G, then press Space during/after pinch | Pointer and clicks are disarmed and mouse button is up |
 | HW-46 | Calibration restart | Restart calibration during interaction | Pointer disarms and mouse button is up |
 | HW-47 | Accidental movement | Move hand naturally without pinching | No unintended click |
 | HW-48 | Lighting variation | Repeat pinch under different room lighting | Gesture remains stable or clearly reports tracking loss |

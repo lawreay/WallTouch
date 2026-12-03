@@ -102,17 +102,17 @@ Phase 4 is deliberately incremental. The first deliverable is a reliable pinch-t
 - [x] Require a stable pinch before emitting one click intent and a stable release before another intent can occur.
 - [x] Provide an explicit disabled input and tracking-loss reset that requires a stable release before re-arming.
 - [x] Add automated tests for noise, invalid inputs, tracking loss, disabled state, and repeated-click prevention.
-- [ ] Integrate the gesture state machine into the live application and gate it on explicit pointer activation.
+- [x] Integrate the gesture state machine into the live application and gate it on explicit pointer activation.
 - [ ] Validate pinch thresholds and false-positive behavior using real camera samples.
 
-The current normalized thresholds (engage 0.35, release 0.55) and frame counts (3 to engage, 2 to release) are provisional defaults, not hardware-validated sensitivity settings.
+The current normalized thresholds (engage 0.35, release 0.55) and frame counts (3 to engage, 2 to release) are provisional defaults, not hardware-validated sensitivity settings. Press G only after P to arm pinch clicks; Space disarms both pointer and click input. The detector requires a stable release after being armed or after tracking loss.
 
 ### Step 4.2 - Safe click integration
 
-- [ ] Extend the Windows pointer adapter with explicit left-button down and up operations.
-- [ ] Guarantee button release on tracking loss, Space, calibration restart, backend failure, and application shutdown.
-- [ ] Generate one click per completed pinch cycle; do not generate repeated clicks while the fingers remain pinched.
-- [ ] Show clear pinch/click state feedback in the preview.
+- [x] Extend the Windows pointer adapter with explicit left-button down and up operations using checked Windows `SendInput` calls.
+- [x] Attempt button release on tracking loss, Space, calibration restart, backend failure, and application shutdown whenever a press may remain active.
+- [x] Generate one click per completed pinch cycle; do not generate repeated clicks while the fingers remain pinched.
+- [x] Show click arming and pinch readiness state in the preview.
 - [ ] Verify click behavior on the owner's Windows setup before considering drag.
 
 ### Step 4.3 - Drag (gated)

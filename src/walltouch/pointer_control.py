@@ -114,3 +114,43 @@ class PointerController:
     def _reset(self) -> None:
         self._filtered = None
         self._last_sent = None
+
+
+class ClickBackend(Protocol):
+    """Mouse-button operations required by the click controller."""
+
+    def left_button_down(self) -> None:
+        """Press the primary mouse button."""
+
+    def left_button_up(self) -> None:
+        """Release the primary mouse button."""
+
+
+class MouseClickController:
+    """Issue a single left click and retry release if a press path fails."""
+
+    def __init__(self, backend: ClickBackend) -> None:
+        self._backend = backend
+        self._button_may_be_down = False
+
+    def click(self) -> None:
+        """Press and release once; release is attempted even if press raises."""
+        if self._button_may_be_down:
+            self.release()
+        self._button_may_be_down = True
+        try:
+            self._backend.left_button_down()
+        finally:
+            self.release()
+
+    def release(self) -> None:
+        """Release the button only when this controller may have pressed it."""
+        if not self._button_may_be_down:
+            return
+        self._backend.left_button_up()
+        self._button_may_be_down = False
+
+    @property
+    def button_may_be_down(self) -> bool:
+        """Whether a release should still be attempted."""
+        return self._button_may_be_down

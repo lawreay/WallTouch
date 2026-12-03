@@ -25,7 +25,7 @@ Keep these documents synchronized with meaningful architecture, scope, setup, or
 7. Keep configuration explicit and provide safe defaults.
 8. Add or update tests and documentation with each meaningful implementation change.
 9. Avoid unnecessary UI frameworks, plugins, cloud services, accounts, telemetry, and background services.
-10. Keep all OS-level input behind the pointer backend and explicit user-controlled activation.
+10. Keep all OS-level input behind the pointer backend and explicit user-controlled activation. Pointer movement uses P; pinch clicks require the separate G activation.
 11. Use the maintained MediaPipe Tasks API. Do not copy examples based on the removed `mp.solutions` API.
 12. Do not download model assets silently at runtime.
 13. Gesture recognition must be a pure, testable state machine and must not call OS APIs directly.
@@ -33,7 +33,7 @@ Keep these documents synchronized with meaningful architecture, scope, setup, or
 15. Do not implement drag until pinch-to-click reliability is demonstrated on hardware.
 
 ## Current scope
-The current milestone is Phase 4: pinch-to-click. Start with thumb/index landmark observations, hand-relative pinch measurement, hysteresis, debounce, and a one-click-per-pinch-cycle state machine. Keep drag, right-click, double-click, multi-hand gestures, shortcuts, and gesture customization out of the first increment.
+The current milestone is Phase 4: pinch-to-click. The pure pinch detector is integrated into the live application. Pointer movement uses P; pinch clicks require the separate G activation and must remain off by default. Keep drag, right-click, double-click, multi-hand gestures, shortcuts, and gesture customization out of scope until click reliability is demonstrated.
 
 ## Quality expectations
 - Python 3.11 for the initial Windows development target.

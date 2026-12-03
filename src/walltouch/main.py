@@ -12,8 +12,9 @@ import cv2
 
 from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
 from walltouch.camera import Camera, CameraError
+from walltouch.gestures import PinchClickDetector
 from walltouch.pointer import PointerError, WindowsPointer
-from walltouch.pointer_control import PointerController
+from walltouch.pointer_control import MouseClickController, PointerController
 from walltouch.tracking import HandTracker
 from walltouch.visualization import PREVIEW_HEADER_HEIGHT, draw_preview
 
@@ -41,7 +42,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
-            "Press C to calibrate, P to enable, SPACE to stop, Q to quit."
+            "Press C to calibrate, P to move, G to click, SPACE to stop, Q to quit."
         )
     )
     parser.add_argument(
@@ -93,7 +94,24 @@ def run(
     calibration = CalibrationSession(output_size=projection_size)
     frame_dimensions = [0, 0]
     pointer_controller: PointerController | None = None
+    pointer_backend: WindowsPointer | None = None
+    click_controller: MouseClickController | None = None
+    gesture_detector = PinchClickDetector()
+    gestures_enabled = False
     previous_frame_time = time.perf_counter()
+
+    def disarm_interaction() -> None:
+        """Stop pointer and gesture input, retrying any pending button release."""
+        nonlocal gestures_enabled
+        gestures_enabled = False
+        gesture_detector.reset()
+        if pointer_controller is not None:
+            pointer_controller.disable()
+        if click_controller is not None:
+            try:
+                click_controller.release()
+            except (PointerError, OSError) as error:
+                LOGGER.error("Mouse button release failed: %s", error)
 
     def on_mouse(event: int, x: int, y: int, _flags: int, _parameter: object) -> None:
         """Capture a corner click from the camera image below the preview header."""
@@ -120,7 +138,8 @@ def run(
             frame_dimensions[:] = [frame_width, frame_height]
 
             timestamp_ms = time.perf_counter_ns() // 1_000_000
-            fingertip = tracker.detect(frame, timestamp_ms)
+            hand = tracker.detect_hand(frame, timestamp_ms)
+            fingertip = hand.index_tip if hand is not None else None
 
             current_time = time.perf_counter()
             elapsed = current_time - previous_frame_time
@@ -137,6 +156,30 @@ def run(
                     pointer_controller.update(mapped_point, projection_size)
                 except (PointerError, ValueError) as error:
                     LOGGER.error("Pointer control stopped: %s", error)
+                    disarm_interaction()
+
+            normalized_pinch_distance = (
+                hand.normalized_pinch_distance if hand is not None else None
+            )
+            click_intent = gesture_detector.update(
+                normalized_pinch_distance,
+                enabled=gestures_enabled
+                and pointer_controller is not None
+                and pointer_controller.enabled,
+            )
+            if hand is None and click_controller is not None:
+                try:
+                    click_controller.release()
+                except (PointerError, OSError) as error:
+                    LOGGER.error("Mouse button release failed: %s", error)
+                    disarm_interaction()
+            if click_intent and click_controller is not None:
+                try:
+                    click_controller.click()
+                    LOGGER.info("Left click generated from a stable pinch.")
+                except (PointerError, OSError) as error:
+                    LOGGER.error("Mouse click failed; interaction disabled: %s", error)
+                    disarm_interaction()
 
             if calibration.collecting:
                 status = (
@@ -153,9 +196,20 @@ def run(
                 and pointer_controller.enabled
                 and mapped_point is None
             ):
-                pointer_status = "POINTER ARMED | waiting for fingertip | SPACE: stop"
+                pointer_status = (
+                    "POINTER ARMED | waiting for hand | CLICKS ARMED"
+                    if gestures_enabled
+                    else "POINTER ARMED | waiting for hand | G: enable clicks"
+                )
             elif pointer_controller is not None and pointer_controller.enabled:
-                pointer_status = "POINTER ACTIVE | SPACE: emergency stop"
+                if not gestures_enabled:
+                    pointer_status = "POINTER ACTIVE | G: enable clicks | SPACE: stop"
+                elif gesture_detector.awaiting_release:
+                    pointer_status = "CLICKS ARMED | release fingers to re-arm"
+                elif gesture_detector.pinched:
+                    pointer_status = "CLICKS ARMED | PINCH HELD"
+                else:
+                    pointer_status = "CLICKS ARMED | G: disable clicks | SPACE: stop"
             elif not calibration.is_calibrated:
                 pointer_status = "POINTER OFF | calibrate first"
             elif mapped_point is None:
@@ -179,13 +233,11 @@ def run(
                 key = ord(chr(key).lower())
 
             if key == ord("c"):
-                if pointer_controller is not None:
-                    pointer_controller.disable()
+                disarm_interaction()
                 calibration.begin()
                 LOGGER.info("Calibration started. Click the four surface corners in order.")
             elif key == ord("r"):
-                if pointer_controller is not None:
-                    pointer_controller.disable()
+                disarm_interaction()
                 calibration.restart()
                 LOGGER.info("Calibration corner selection restarted.")
             elif key in (10, 13) and calibration.collecting:
@@ -204,33 +256,49 @@ def run(
                     continue
                 try:
                     if pointer_controller is None:
+                        pointer_backend = WindowsPointer()
                         pointer_controller = PointerController(
-                            WindowsPointer(),
+                            pointer_backend,
                             smoothing=pointer_smoothing,
                             dead_zone=pointer_dead_zone,
                         )
+                        click_controller = MouseClickController(pointer_backend)
                     pointer_controller.enable()
+                    gesture_detector.reset()
+                    gestures_enabled = False
                     LOGGER.warning(
                         "DESKTOP POINTER ENABLED. Press SPACE immediately to stop movement."
                     )
                 except PointerError as error:
                     LOGGER.error("%s", error)
+            elif key == ord("g"):
+                if pointer_controller is None or not pointer_controller.enabled:
+                    LOGGER.warning("Enable pointer movement with P before arming clicks.")
+                else:
+                    gestures_enabled = not gestures_enabled
+                    gesture_detector.reset()
+                    if not gestures_enabled and click_controller is not None:
+                        try:
+                            click_controller.release()
+                        except (PointerError, OSError) as error:
+                            LOGGER.error("Mouse button release failed: %s", error)
+                            disarm_interaction()
+                    LOGGER.warning(
+                        "PINCH CLICKS %s.",
+                        "ENABLED" if gestures_enabled else "DISABLED",
+                    )
             elif key == ord(" "):
-                if pointer_controller is not None:
-                    pointer_controller.disable()
-                LOGGER.info("Desktop pointer movement disabled.")
+                disarm_interaction()
+                LOGGER.info("Desktop pointer and click input disabled.")
             elif key == 27 and calibration.collecting:
-                if pointer_controller is not None:
-                    pointer_controller.disable()
+                disarm_interaction()
                 calibration.cancel()
                 LOGGER.info("Calibration cancelled.")
             elif key in (ord("q"), 27):
-                if pointer_controller is not None:
-                    pointer_controller.disable()
+                disarm_interaction()
                 break
     finally:
-        if pointer_controller is not None:
-            pointer_controller.disable()
+        disarm_interaction()
         camera.release()
         tracker.close()
         cv2.destroyAllWindows()

@@ -58,4 +58,4 @@ Numeric performance targets will be set after baseline hardware measurements, no
 
 Phases 0-3 are implemented. The owner has verified calibration, calibration restart, pointer activation, emergency stop, and automatic pointer recovery on the test setup. Quantitative latency, jitter, and full-surface accuracy measurements remain outstanding and are tracked under Phase 5.
 
-Phase 4 begins with a pure, testable pinch-to-click state machine. Drag is gated until click reliability is demonstrated. The pointer remains opt-in, and every click path must guarantee mouse-button release.
+Phase 4 now integrates the pure pinch detector with live hand tracking and Windows left-click input. Pointer movement is armed with P; pinch clicks are separately armed with G and remain off by default. Each stable pinch generates one left click, and the click controller attempts release even when the press path fails. Hardware validation of sensitivity, false activations, and release behavior remains outstanding. Drag is gated until click reliability is demonstrated.
