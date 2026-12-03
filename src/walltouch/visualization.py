@@ -73,7 +73,7 @@ def draw_preview(
     )
     cv2.putText(
         preview,
-        f"FPS: {fps:.1f}  |  P: enable pointer  SPACE: stop  Q: quit",
+        f"FPS: {fps:.1f}  |  SPACE: stop pointer  Q: quit",
         (18, 58),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.48,
