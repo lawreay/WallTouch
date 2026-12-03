@@ -13,6 +13,7 @@ import cv2
 from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
 from walltouch.camera import Camera, CameraError
 from walltouch.gestures import PinchClickDetector
+from walltouch.performance import PerformanceMonitor
 from walltouch.pointer import PointerError, WindowsPointer
 from walltouch.pointer_control import MouseClickController, PointerController
 from walltouch.tracking import HandTracker
@@ -98,7 +99,7 @@ def run(
     click_controller: MouseClickController | None = None
     gesture_detector = PinchClickDetector()
     gestures_enabled = False
-    previous_frame_time = time.perf_counter()
+    performance_monitor = PerformanceMonitor(window_size=30)
 
     def disarm_interaction() -> None:
         """Stop pointer and gesture input, retrying any pending button release."""
@@ -142,14 +143,18 @@ def run(
             fingertip = hand.index_tip if hand is not None else None
 
             current_time = time.perf_counter()
-            elapsed = current_time - previous_frame_time
-            previous_frame_time = current_time
-            fps = 1.0 / elapsed if elapsed > 0 else 0.0
-
             mapped_point = None
             if calibration.is_calibrated and fingertip is not None:
                 camera_point = (fingertip.x * (frame_width - 1), fingertip.y * (frame_height - 1))
                 mapped_point = calibration.map(camera_point)
+
+            performance = performance_monitor.update(current_time, mapped_point)
+            jitter_text = (
+                f"{performance.fingertip_jitter_px:.1f} px (hold still)"
+                if performance.fingertip_jitter_px is not None
+                else "-- (awaiting stable samples)"
+            )
+            performance_status = f"FPS AVG: {performance.fps:.1f}  |  TIP JITTER: {jitter_text}"
 
             if pointer_controller is not None and pointer_controller.enabled:
                 try:
@@ -219,12 +224,13 @@ def run(
             preview = draw_preview(
                 frame,
                 fingertip,
-                fps,
+                performance.fps,
                 calibration_corners=calibration.corners,
                 calibration_status=status,
                 pointer_status=pointer_status,
                 mapped_point=mapped_point,
                 output_size=projection_size,
+                performance_status=performance_status,
             )
             cv2.imshow(WINDOW_NAME, preview)
 
