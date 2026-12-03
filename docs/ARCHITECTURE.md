@@ -102,7 +102,7 @@ Drag is a separate, gated step. Do not add drag until pinch-to-click is reliable
 
 The pointer controller maps calibrated coordinates to desktop pixels, applies a three-sample median independently to X and Y, then applies the existing exponential smoother and movement dead zone. The median is intended to reject isolated one-frame landmark spikes; it adds a small amount of temporal filtering and is not a substitute for stable hand detection. The default desktop dead zone is 4 pixels.
 
-While pinch engagement is being confirmed or a pinch is held, the main loop suspends pointer updates. The last cursor position and filter history are retained, so the cursor does not follow the index fingertip as the fingers close. Pointer movement resumes after the pinch state clears. This is a cursor hold, not a drag operation.
+While pinch engagement is being confirmed or a pinch is held, the main loop suspends pointer updates. If tracking is lost during a pinch, suppression remains active while the detector awaits a stable finger release, so a still-held pinch cannot move the cursor when tracking returns. The last cursor position and filter history are retained during suppression. Pointer movement resumes only after the pinch state clears or the required release is observed. This is a cursor hold, not a drag operation.
 
 Filtering cannot recover missing landmarks or eliminate systematic drift caused by poor lighting, motion blur, occlusion, or camera exposure changes. The raw mapped fingertip jitter diagnostic remains useful for identifying those upstream tracking problems. Physical testing is required before tuning thresholds or claiming improved hardware performance.
 
