@@ -86,7 +86,7 @@ A degenerate or non-finite hand scale is rejected. The original `HandTracker.det
 - Release when normalized pinch distance is at least 0.55 for 2 consecutive frames.
 - Distances between the two thresholds preserve the current latched state (hysteresis).
 - Emit one click intent when the stable pinch engages. Do not emit again until a stable release has occurred.
-- Reset on tracking loss or when called with `enabled=False`.
+- Tracking loss or disarm cancels the current gesture and requires a stable release before another pinch can trigger.
 
 These are starting values, not validated sensitivity settings. They must be tuned using real camera samples before live click integration.
 
