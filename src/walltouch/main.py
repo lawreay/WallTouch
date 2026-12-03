@@ -72,8 +72,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--pointer-dead-zone",
         type=float,
-        default=1.5,
-        help="Minimum desktop movement in pixels before moving (default: 1.5).",
+        default=4.0,
+        help="Minimum desktop movement in pixels before moving (default: 4.0).",
     )
     parser.add_argument(
         "--model",
@@ -89,7 +89,7 @@ def run(
     tracker: HandTracker,
     projection_size: tuple[int, int] = (1280, 720),
     pointer_smoothing: float = 0.35,
-    pointer_dead_zone: float = 1.5,
+    pointer_dead_zone: float = 4.0,
 ) -> None:
     """Run webcam tracking and the interactive calibration workflow."""
     calibration = CalibrationSession(output_size=projection_size)
@@ -156,13 +156,6 @@ def run(
             )
             performance_status = f"FPS AVG: {performance.fps:.1f}  |  TIP JITTER: {jitter_text}"
 
-            if pointer_controller is not None and pointer_controller.enabled:
-                try:
-                    pointer_controller.update(mapped_point, projection_size)
-                except (PointerError, ValueError) as error:
-                    LOGGER.error("Pointer control stopped: %s", error)
-                    disarm_interaction()
-
             normalized_pinch_distance = (
                 hand.normalized_pinch_distance if hand is not None else None
             )
@@ -172,6 +165,18 @@ def run(
                 and pointer_controller is not None
                 and pointer_controller.enabled,
             )
+
+            if pointer_controller is not None and pointer_controller.enabled:
+                try:
+                    pointer_controller.update(
+                        mapped_point,
+                        projection_size,
+                        suspended=gestures_enabled and gesture_detector.pointer_suppressed,
+                    )
+                except (PointerError, ValueError) as error:
+                    LOGGER.error("Pointer control stopped: %s", error)
+                    disarm_interaction()
+
             if hand is None and click_controller is not None:
                 try:
                     click_controller.release()
