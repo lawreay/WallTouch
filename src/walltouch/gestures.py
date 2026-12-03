@@ -33,6 +33,7 @@ class PinchClickDetector:
         self.activation_frames = activation_frames
         self.release_frames = release_frames
         self._pinched = False
+        self._awaiting_release = False
         self._engage_count = 0
         self._release_count = 0
 
@@ -41,9 +42,15 @@ class PinchClickDetector:
         """Whether a stable pinch is currently latched."""
         return self._pinched
 
+    @property
+    def awaiting_release(self) -> bool:
+        """Whether a fresh stable release is required before another pinch."""
+        return self._awaiting_release
+
     def reset(self) -> None:
-        """Clear all gesture state, including a partially observed pinch."""
+        """Cancel the current gesture and require a fresh release before re-arming."""
         self._pinched = False
+        self._awaiting_release = True
         self._engage_count = 0
         self._release_count = 0
 
@@ -55,6 +62,16 @@ class PinchClickDetector:
 
         if not isfinite(normalized_distance) or normalized_distance < 0:
             raise ValueError("Pinch distance must be finite and non-negative.")
+
+        if self._awaiting_release:
+            if normalized_distance >= self.release_threshold:
+                self._release_count += 1
+                if self._release_count >= self.release_frames:
+                    self._awaiting_release = False
+                    self._release_count = 0
+            else:
+                self._release_count = 0
+            return False
 
         if not self._pinched:
             if normalized_distance <= self.engage_threshold:
