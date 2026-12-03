@@ -47,8 +47,6 @@ Optional arguments:
 - `--projection-width 1920 --projection-height 1080`: set the virtual projection coordinate dimensions.
 - `--pointer-smoothing 0.35`: smoothing factor from just above 0 (slower) to 1 (no smoothing).
 - `--pointer-dead-zone 1.5`: minimum desktop movement in pixels before a pointer update is sent.
-- `--pointer-smoothing 0.35`: smoothing factor from just above 0 (slower) to 1 (no smoothing).
-- `--pointer-dead-zone 1.5`: minimum desktop movement in pixels before a pointer update is sent.
 - `--model path\to\hand_landmarker.task`: use a model file at another path.
 
 ## Interactive calibration
@@ -62,8 +60,9 @@ The current calibration workflow selects the four projected surface corners dire
 5. Move your index finger and inspect the mapped coordinate and position inset.
 6. Press `R` to restart calibration, or `C` to begin a new calibration.
 7. Press `Esc` to cancel an in-progress calibration, or `Q` to quit.
-8. Click the preview window to give it keyboard focus. Press `P` to enable pointer movement.
-9. Press `Space` to stop pointer movement immediately. Tracking loss also disables movement; press `P` again after tracking recovers.
+8. Click the preview window to give it keyboard focus. Make sure the index fingertip is visible, then press `P` to enable pointer movement.
+9. Press `Space` to stop pointer movement immediately. Tracking loss also disables movement. When the fingertip becomes visible again, press `P` to re-enable movement.
+10. To recalibrate, press `R` (or `C`), select all four corners again, press `Enter`, and then press `P` if pointer movement is needed. Restart clears the old corner selections and transform; it does not restore the previous points automatically.
 
 The preview's status header is outside the camera image. Calibration is not saved between application runs. The virtual output defaults to 1280 x 720; use the projection arguments to match the projector's configured resolution. Pointer movement maps to the Windows primary display, so the projector should be mirrored or configured as the primary display for this initial implementation.
 
