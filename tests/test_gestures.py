@@ -34,6 +34,14 @@ def test_noise_above_engage_threshold_resets_activation_counter() -> None:
     assert detector.update(0.2) is True
 
 
+def test_engage_and_release_threshold_boundaries_are_inclusive() -> None:
+    detector = PinchClickDetector(activation_frames=1, release_frames=1)
+
+    assert detector.update(0.35) is True
+    assert detector.update(0.55) is False
+    assert detector.pinched is False
+
+
 def test_hysteresis_prevents_release_near_engage_threshold() -> None:
     detector = PinchClickDetector(activation_frames=1, release_frames=2)
 
@@ -56,31 +64,45 @@ def test_stable_release_allows_a_new_click_cycle() -> None:
     assert detector.update(0.2) is True
 
 
-def test_tracking_loss_cancels_an_incomplete_pinch() -> None:
-    detector = PinchClickDetector(activation_frames=3)
+def test_tracking_loss_cancels_an_incomplete_pinch_until_release() -> None:
+    detector = PinchClickDetector(activation_frames=3, release_frames=2)
 
     assert detector.update(0.2) is False
     assert detector.update(None) is False
+    assert detector.awaiting_release is True
     assert detector.update(0.2) is False
     assert detector.update(0.2) is False
-    assert detector.pinched is False
+    assert detector.update(0.6) is False
+    assert detector.update(0.6) is False
+    assert detector.update(0.2) is False
+    assert detector.update(0.2) is False
+    assert detector.update(0.2) is True
 
 
-def test_tracking_loss_resets_a_latched_pinch_without_clicking() -> None:
-    detector = PinchClickDetector(activation_frames=1)
+def test_tracking_loss_does_not_retrigger_a_held_pinch() -> None:
+    detector = PinchClickDetector(activation_frames=1, release_frames=2)
 
     assert detector.update(0.2) is True
     assert detector.update(None) is False
     assert detector.pinched is False
+    assert detector.awaiting_release is True
+    assert detector.update(0.2) is False
+    assert detector.update(0.2) is False
+    assert detector.update(0.6) is False
+    assert detector.update(0.6) is False
     assert detector.update(0.2) is True
 
 
-def test_disarmed_detector_ignores_input_and_resets_state() -> None:
-    detector = PinchClickDetector(activation_frames=1)
+def test_disarmed_detector_requires_release_before_rearming() -> None:
+    detector = PinchClickDetector(activation_frames=1, release_frames=2)
 
     assert detector.update(0.2) is True
     assert detector.update(0.2, enabled=False) is False
     assert detector.pinched is False
+    assert detector.update(0.2) is False
+    assert detector.update(0.6) is False
+    assert detector.update(0.6) is False
+    assert detector.update(0.2) is True
 
 
 @pytest.mark.parametrize("distance", [-0.1, float("nan"), float("inf")])
