@@ -50,7 +50,7 @@ class PinchClickDetector:
     @property
     def pointer_suppressed(self) -> bool:
         """Whether pointer movement should pause during pinch engagement or hold."""
-        return self._pinched or self._engage_count > 0
+        return self._pinched or self._engage_count > 0 or self._awaiting_release
 
     def reset(self) -> None:
         """Cancel the current gesture and require a fresh release before re-arming."""
