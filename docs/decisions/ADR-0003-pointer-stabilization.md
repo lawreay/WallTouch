@@ -19,7 +19,7 @@ The owner observed visible cursor shaking and cursor movement while closing the 
 
 - The median filter adds a small amount of temporal filtering and can slightly soften very fast movement.
 - The dead zone may suppress intentional movements smaller than four desktop pixels.
-- Cursor hold prevents finger closure from shifting the cursor during a click, but it does not solve inaccurate or missing landmarks.
+- Cursor hold prevents finger closure from shifting the cursor during a click and remains active after tracking loss until a stable release is observed; it does not solve inaccurate or missing landmarks.
 - Lighting-induced tracking degradation remains an upstream limitation and must be measured on the actual camera.
 - Hardware tests HW-55 through HW-59 are required before claiming the stabilization is successful.
 
