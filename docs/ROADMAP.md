@@ -100,7 +100,7 @@ Phase 4 is deliberately incremental. The first deliverable is a reliable pinch-t
 - [x] Calculate normalized thumb-index distance using wrist-to-middle-MCP scale.
 - [x] Implement a pure, testable pinch state machine with separate engage and release thresholds (hysteresis).
 - [x] Require a stable pinch before emitting one click intent and a stable release before another intent can occur.
-- [x] Provide an explicit disabled input and tracking-loss reset in the state-machine API.
+- [x] Provide an explicit disabled input and tracking-loss reset that requires a stable release before re-arming.
 - [x] Add automated tests for noise, invalid inputs, tracking loss, disabled state, and repeated-click prevention.
 - [ ] Integrate the gesture state machine into the live application and gate it on explicit pointer activation.
 - [ ] Validate pinch thresholds and false-positive behavior using real camera samples.
