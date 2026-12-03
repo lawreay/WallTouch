@@ -96,10 +96,11 @@ class PointerController:
                 min(max(target_y, 0), screen_height - 1),
             )
             self._recent_targets.append(target)
-            target = (
-                round(median(point[0] for point in self._recent_targets)),
-                round(median(point[1] for point in self._recent_targets)),
-            )
+            if len(self._recent_targets) == self._recent_targets.maxlen:
+                target = (
+                    round(median(point[0] for point in self._recent_targets)),
+                    round(median(point[1] for point in self._recent_targets)),
+                )
 
             if self._filtered is None:
                 filtered = (float(target[0]), float(target[1]))
