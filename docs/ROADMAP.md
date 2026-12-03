@@ -133,11 +133,16 @@ The current normalized thresholds (engage 0.35, release 0.55) and frame counts (
 - [ ] Validate pinch thresholds and false-positive behavior across real camera samples and different lighting conditions.
 - [ ] Test different lighting and projection conditions.
 - [x] Add rolling in-memory FPS and fingertip-variation diagnostics to the live preview.
+- [x] Add a three-sample median filter before pointer smoothing to reject isolated landmark spikes.
+- [x] Hold the pointer position while a pinch is being engaged or held, then resume from preserved filter history.
+- [ ] Hardware-validate pointer stability, pinch hold behavior, and lighting sensitivity.
 - [ ] Measure sustained FPS across lighting conditions, pointer latency, jitter, and calibration accuracy.
 - [ ] Test camera placement and viewing angles.
 - [ ] Document supported hardware and known limitations.
 - [ ] Package the application for the supported Windows environment.
 - [ ] Complete security, privacy, usability, and recovery checks.
+
+**Stabilization note:** the median filter reduces isolated one-frame landmark spikes; the existing exponential smoothing and a 4-pixel default desktop dead zone further suppress small movement. Pointer movement pauses during the pinch-engage and pinch-held states. These changes are automated-test covered but not yet hardware-verified. They do not correct landmark loss or systematic tracking drift caused by poor lighting.
 
 **Exit criteria:** a reproducible release can be installed and used without a development environment.
 
