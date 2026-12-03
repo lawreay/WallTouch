@@ -42,15 +42,16 @@ class PerformanceMonitor:
         if self._timestamps and timestamp <= self._timestamps[-1]:
             raise ValueError("Performance timestamps must be strictly increasing.")
 
-        self._timestamps.append(timestamp)
-
-        if mapped_point is None:
-            self._points.clear()
-        else:
+        if mapped_point is not None:
             x, y = mapped_point
             if not isfinite(x) or not isfinite(y):
                 raise ValueError("Mapped point must contain finite coordinates.")
-            self._points.append((float(x), float(y)))
+
+        self._timestamps.append(timestamp)
+        if mapped_point is None:
+            self._points.clear()
+        else:
+            self._points.append((float(mapped_point[0]), float(mapped_point[1])))
 
         fps = 0.0
         if len(self._timestamps) >= 2:
