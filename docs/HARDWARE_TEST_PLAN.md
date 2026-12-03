@@ -37,7 +37,7 @@ Once Phase 1 passes, test with the projector on:
 - Pointer movement remains disabled until P is pressed after calibration.
 - Pressing P moves the pointer to the expected location on the primary display.
 - Pressing Space stops movement immediately.
-- Moving the hand out of view disarms pointer movement; movement does not resume until P is pressed again.
+- Moving the hand out of view pauses pointer movement without disarming; movement resumes automatically when the fingertip is detected again.
 - Restarting calibration and quitting both leave pointer movement disabled.
 - Pointer movement is not mirrored or offset.
 - Movement remains within the desktop bounds at all four projection corners.
