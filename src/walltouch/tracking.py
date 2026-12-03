@@ -36,6 +36,20 @@ class HandObservation:
     normalized_pinch_distance: float
 
 
+def extract_index_fingertip(result: object) -> FingerPoint | None:
+    """Extract the first detected hand's index fingertip from a task result."""
+    hands = getattr(result, "hand_landmarks", None)
+    if not hands:
+        return None
+
+    landmarks = hands[0]
+    if len(landmarks) <= INDEX_FINGER_TIP:
+        return None
+
+    point = landmarks[INDEX_FINGER_TIP]
+    return FingerPoint(x=float(point.x), y=float(point.y), z=float(point.z))
+
+
 def extract_hand_observation(result: object) -> HandObservation | None:
     """Extract fingertip landmarks and a hand-relative pinch measurement."""
     hands = getattr(result, "hand_landmarks", None)
@@ -72,12 +86,6 @@ def extract_hand_observation(result: object) -> HandObservation | None:
     )
 
 
-def extract_index_fingertip(result: object) -> FingerPoint | None:
-    """Extract the first detected hand's index fingertip from a task result."""
-    observation = extract_hand_observation(result)
-    return observation.index_tip if observation is not None else None
-
-
 class HandTracker:
     """Runs the MediaPipe Hand Landmarker in video mode."""
 
@@ -98,17 +106,18 @@ class HandTracker:
         )
         self._landmarker = mp.tasks.vision.HandLandmarker.create_from_options(options)
 
-    def detect_hand(self, frame_bgr: np.ndarray, timestamp_ms: int) -> HandObservation | None:
-        """Detect one hand and return its fingertip and pinch measurements."""
+    def _detect_result(self, frame_bgr: np.ndarray, timestamp_ms: int) -> object:
         frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=frame_rgb)
-        result = self._landmarker.detect_for_video(mp_image, timestamp_ms)
-        return extract_hand_observation(result)
+        return self._landmarker.detect_for_video(mp_image, timestamp_ms)
+
+    def detect_hand(self, frame_bgr: np.ndarray, timestamp_ms: int) -> HandObservation | None:
+        """Detect one hand and return its fingertip and pinch measurements."""
+        return extract_hand_observation(self._detect_result(frame_bgr, timestamp_ms))
 
     def detect(self, frame_bgr: np.ndarray, timestamp_ms: int) -> FingerPoint | None:
         """Detect a hand and return its index fingertip for pointer tracking."""
-        observation = self.detect_hand(frame_bgr, timestamp_ms)
-        return observation.index_tip if observation is not None else None
+        return extract_index_fingertip(self._detect_result(frame_bgr, timestamp_ms))
 
     def close(self) -> None:
         """Release MediaPipe resources."""
