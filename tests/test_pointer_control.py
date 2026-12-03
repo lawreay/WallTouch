@@ -120,8 +120,47 @@ def test_dead_zone_suppresses_sub_threshold_movement() -> None:
     assert result == backend.moves[-1]
 
 
-
 @pytest.mark.parametrize("dead_zone", [float("nan"), float("inf")])
 def test_rejects_non_finite_dead_zone(dead_zone: float) -> None:
     with pytest.raises(ValueError, match="Dead zone"):
         PointerController(FakePointer(), dead_zone=dead_zone)
+
+
+def test_three_sample_median_rejects_single_frame_landmark_spike() -> None:
+    backend = FakePointer(size=(800, 600))
+    controller = PointerController(backend, smoothing=1.0, dead_zone=0)
+    controller.enable()
+
+    controller.update((100, 100), (800, 600))
+    controller.update((101, 100), (800, 600))
+    result = controller.update((700, 500), (800, 600))
+
+    assert result == (101, 100)
+    assert backend.moves[-1] == (101, 100)
+
+
+def test_suspended_pointer_holds_position_and_preserves_filter_history() -> None:
+    backend = FakePointer(size=(800, 600))
+    controller = PointerController(backend, smoothing=1.0, dead_zone=0)
+    controller.enable()
+    controller.update((100, 100), (800, 600))
+    controller.update((101, 100), (800, 600))
+    controller.update((102, 100), (800, 600))
+    original_moves = list(backend.moves)
+
+    assert controller.update((700, 500), (800, 600), suspended=True) == (101, 100)
+    assert backend.moves == original_moves
+
+    assert controller.update((103, 100), (800, 600)) == (102, 100)
+    assert backend.moves[-1] == (102, 100)
+
+
+def test_tracking_loss_clears_median_history() -> None:
+    backend = FakePointer(size=(800, 600))
+    controller = PointerController(backend, smoothing=1.0, dead_zone=0)
+    controller.enable()
+    controller.update((100, 100), (800, 600))
+    controller.update(None, (800, 600))
+
+    assert controller.update((700, 500), (800, 600)) == (700, 500)
+

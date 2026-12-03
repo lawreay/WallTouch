@@ -81,6 +81,12 @@ The preview displays a rolling frame rate and mapped fingertip variation over th
 
 The displayed frame rate is a rolling processing-loop estimate, not end-to-end pointer latency. Latency still requires a separate physical measurement method. Do not interpret a single jitter reading as a calibrated accuracy result.
 
+## Pointer stabilization
+
+The pointer path uses a three-sample coordinate median to reject isolated landmark spikes, followed by the existing exponential smoothing and a 4-pixel default desktop dead zone. During pinch engagement and while a pinch is held, pointer updates are suspended so finger closure does not move the cursor. Filter history is retained and movement resumes after the gesture state clears.
+
+These are conservative input filters, not a lighting correction system. If lighting changes cause landmark jitter, drift, or tracking loss, the upstream hand-tracking signal still needs attention. Keep the raw fingertip variation diagnostic when comparing room conditions. Do not increase smoothing indefinitely: excessive filtering makes the pointer lag behind the hand.
+
 ## Automated checks
 
 Run before pushing:

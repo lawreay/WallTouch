@@ -44,7 +44,7 @@ The application processes one hand. The detector runs locally. Gesture recogniti
 - `performance.py`: calculates rolling frame rate and mapped fingertip RMS variation in memory; it performs no file or network I/O.
 - `calibration.py`: validates four ordered camera-frame corners, builds a perspective homography, and maps camera pixels into projection coordinates.
 - `calibration_ui.py`: manages four-corner selection, restart, and cancel.
-- `pointer_control.py`: maps projection coordinates to desktop coordinates, applies smoothing/dead-zone behavior, and pauses movement during temporary tracking loss without disarming.
+- `pointer_control.py`: maps projection coordinates to desktop coordinates, applies smoothing/dead-zone behavior, and pauses movement during temporary tracking loss without disarming. It also applies a three-sample coordinate median before exponential smoothing to reject isolated landmark spikes, and can hold the last cursor position during pinch engagement/hold without discarding filter history.
 - `pointer.py`: provides the Windows `user32` adapter for pointer movement and checked primary mouse-button down/up operations using `SendInput`.
 - `pointer_control.py`: contains the safety-gated pointer mapper and `MouseClickController`, which guarantees a release attempt after each press and retains pending-release state if release fails.
 - `gestures.py`: contains `PinchClickDetector`, a pure state machine. It must not import OpenCV, MediaPipe, or Windows APIs.
@@ -98,7 +98,15 @@ The live application updates the detector from the same hand observation used fo
 
 Drag is a separate, gated step. Do not add drag until pinch-to-click is reliable in physical testing. Right-click, double-click, multi-hand gestures, shortcuts, and user-configurable gesture mapping are out of scope for the first Phase 4 increment.
 
-## 8. Privacy and security
+## 8. Pointer stabilization
+
+The pointer controller maps calibrated coordinates to desktop pixels, applies a three-sample median independently to X and Y, then applies the existing exponential smoother and movement dead zone. The median is intended to reject isolated one-frame landmark spikes; it adds a small amount of temporal filtering and is not a substitute for stable hand detection. The default desktop dead zone is 4 pixels.
+
+While pinch engagement is being confirmed or a pinch is held, the main loop suspends pointer updates. If tracking is lost during a pinch, suppression remains active while the detector awaits a stable finger release, so a still-held pinch cannot move the cursor when tracking returns. The last cursor position and filter history are retained during suppression. Pointer movement resumes only after the pinch state clears or the required release is observed. This is a cursor hold, not a drag operation.
+
+Filtering cannot recover missing landmarks or eliminate systematic drift caused by poor lighting, motion blur, occlusion, or camera exposure changes. The raw mapped fingertip jitter diagnostic remains useful for identifying those upstream tracking problems. Physical testing is required before tuning thresholds or claiming improved hardware performance.
+
+## 9. Privacy and security
 
 - Camera frames are processed locally and are not recorded or uploaded by WallTouch by default.
 - Do not add application-level analytics or telemetry.

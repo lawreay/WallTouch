@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections import deque
 from math import hypot, isfinite
+from statistics import median
 from typing import Protocol
 
 from walltouch.calibration import Point2D
@@ -38,6 +40,7 @@ class PointerController:
         self._enabled = False
         self._filtered: tuple[float, float] | None = None
         self._last_sent: tuple[int, int] | None = None
+        self._recent_targets: deque[tuple[int, int]] = deque(maxlen=3)
 
     @property
     def enabled(self) -> bool:
@@ -58,10 +61,18 @@ class PointerController:
         self,
         mapped_point: Point2D | None,
         projection_size: tuple[int, int],
+        suspended: bool = False,
     ) -> tuple[int, int] | None:
-        """Move for a mapped point; pause without disarming when tracking is temporarily lost."""
+        """Move for a mapped point, optionally holding position during a gesture.
+
+        A three-sample coordinate median rejects isolated landmark spikes before
+        exponential smoothing. Suspending preserves filter history and the last
+        cursor position while a pinch is being formed or held.
+        """
         if not self._enabled:
             return None
+        if suspended:
+            return self._last_sent
         if mapped_point is None:
             # Keep the explicit user activation armed; simply pause movement.
             # The next detected fingertip can resume movement without another P press.
@@ -84,6 +95,12 @@ class PointerController:
                 min(max(target_x, 0), screen_width - 1),
                 min(max(target_y, 0), screen_height - 1),
             )
+            self._recent_targets.append(target)
+            if len(self._recent_targets) == self._recent_targets.maxlen:
+                target = (
+                    round(median(point[0] for point in self._recent_targets)),
+                    round(median(point[1] for point in self._recent_targets)),
+                )
 
             if self._filtered is None:
                 filtered = (float(target[0]), float(target[1]))
@@ -114,6 +131,7 @@ class PointerController:
     def _reset(self) -> None:
         self._filtered = None
         self._last_sent = None
+        self._recent_targets.clear()
 
 
 class ClickBackend(Protocol):

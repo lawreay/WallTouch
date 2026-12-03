@@ -12,7 +12,7 @@ Initial target: Windows 10/11, Python 3.11, webcam, projector, and a flat projec
 
 The application opens a webcam, tracks the index fingertip, calibrates the projected surface, and moves the Windows desktop pointer after explicit activation. During temporary tracking loss, pointer movement pauses and resumes automatically when tracking returns. Space remains the emergency stop.
 
-The owner has verified calibration, calibration restart, pointer activation, and automatic pointer recovery. The preview now reports rolling FPS and mapped fingertip variation. Quantitative end-to-end latency, full-surface calibration accuracy, and broader lighting tests remain outstanding.
+The owner has verified calibration, calibration restart, pointer activation, and automatic pointer recovery. The pointer path now rejects isolated one-frame landmark spikes and holds cursor position while a pinch is being formed or held. These stabilization changes are awaiting physical verification; they cannot compensate for poor lighting that causes unstable or missing hand landmarks. The preview now reports rolling FPS and mapped fingertip variation. Quantitative end-to-end latency, full-surface calibration accuracy, and broader lighting tests remain outstanding.
 
 Phase 4 now includes a unit-tested pinch state machine and live left-click integration. Pointer movement is armed with P; pinch clicks require the separate G activation. Each stable pinch generates one left click, with a guaranteed release attempt. The owner confirmed that basic pinch-to-click works on the Windows setup. The full HW-40 to HW-48 regression checklist and threshold characterization remain outstanding. Drag is deferred until the complete reliability checks pass.
 

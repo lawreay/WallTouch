@@ -70,6 +70,7 @@ def test_tracking_loss_cancels_an_incomplete_pinch_until_release() -> None:
     assert detector.update(0.2) is False
     assert detector.update(None) is False
     assert detector.awaiting_release is True
+    assert detector.pointer_suppressed is True
     assert detector.update(0.2) is False
     assert detector.update(0.2) is False
     assert detector.update(0.6) is False
@@ -89,7 +90,9 @@ def test_tracking_loss_does_not_retrigger_a_held_pinch() -> None:
     assert detector.update(0.2) is False
     assert detector.update(0.2) is False
     assert detector.update(0.6) is False
+    assert detector.pointer_suppressed is True
     assert detector.update(0.6) is False
+    assert detector.pointer_suppressed is False
     assert detector.update(0.2) is True
 
 
@@ -126,3 +129,17 @@ def test_rejects_invalid_pinch_distance(distance: float) -> None:
 def test_rejects_invalid_configuration(kwargs: dict[str, object], message: str) -> None:
     with pytest.raises(ValueError, match=message):
         PinchClickDetector(**kwargs)
+
+
+def test_pointer_is_suppressed_while_pinch_is_engaging_or_held() -> None:
+    detector = PinchClickDetector(activation_frames=2)
+
+    assert detector.pointer_suppressed is False
+    assert detector.update(0.2) is False
+    assert detector.pointer_suppressed is True
+    assert detector.update(0.2) is True
+    assert detector.pointer_suppressed is True
+    detector.update(0.6)
+    detector.update(0.6)
+    assert detector.pointer_suppressed is False
+

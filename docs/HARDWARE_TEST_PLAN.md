@@ -17,8 +17,13 @@ Automated tests cannot prove camera visibility, projection geometry, or real-roo
 | HW-52 | Tracking loss reset | Move the hand out of view, then return it | Variation returns to awaiting samples and repopulates after tracking resumes |
 | HW-53 | Deliberate movement | Move the fingertip around the surface | Variation increases during movement; do not interpret it as stationary jitter |
 | HW-54 | Lighting comparison | Repeat HW-50 and HW-51 in bright and dim room conditions | Record FPS and stationary variation for each condition |
+| HW-55 | Pointer idle stability | Arm pointer with P, hold the index fingertip still for 10 seconds | Cursor remains visually steady; record raw TIP JITTER and any cursor movement |
+| HW-56 | Isolated tracking spike | Observe pointer while making slow, controlled movements | Brief one-frame cursor jumps are reduced; normal movement remains responsive |
+| HW-57 | Pinch cursor hold | Arm P and G, then slowly close thumb and index finger | Cursor holds its position during pinch engagement and while pinched; one click is generated |
+| HW-58 | Resume after pinch | Release fingers after HW-57 and move index fingertip slowly | Cursor resumes smoothly without a large jump or excessive lag |
+| HW-59 | Lighting stress | Repeat HW-55 and HW-57 in bright, dim, and uneven lighting | Record tracking loss, raw jitter, cursor movement, and click reliability; filtering must not conceal tracking failure |
 
-The preview's FPS is a rolling processing-loop estimate. It is not end-to-end pointer latency. Fingertip variation is the RMS radial deviation of mapped points and should only be measured while holding the fingertip still. These diagnostics are in-memory only.
+Pointer stabilization uses a three-sample median, exponential smoothing, and a 4-pixel default desktop dead zone. The pointer is held during pinch engagement/hold. These changes are not hardware-verified until HW-55 to HW-59 are recorded. The preview's FPS is a rolling processing-loop estimate. It is not end-to-end pointer latency. Fingertip variation is the RMS radial deviation of mapped points and should only be measured while holding the fingertip still. These diagnostics are in-memory only.
 
 ## Phase 1 - Webcam and tracking
 
