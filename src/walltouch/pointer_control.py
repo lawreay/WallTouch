@@ -116,7 +116,6 @@ class PointerController:
         self._last_sent = None
 
 
-
 class ClickBackend(Protocol):
     """Mouse-button operations required by the click controller."""
 
