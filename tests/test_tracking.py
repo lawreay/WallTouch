@@ -57,5 +57,7 @@ def test_returns_none_for_incomplete_landmark_result() -> None:
 def test_returns_none_when_hand_scale_is_degenerate() -> None:
     landmarks = make_landmarks()
     landmarks[MIDDLE_FINGER_MCP] = SimpleNamespace(x=0.0, y=0.0, z=0.0)
+    result = SimpleNamespace(hand_landmarks=[landmarks])
 
-    assert extract_hand_observation(SimpleNamespace(hand_landmarks=[landmarks])) is None
+    assert extract_hand_observation(result) is None
+    assert extract_index_fingertip(result) is not None
