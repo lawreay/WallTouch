@@ -60,7 +60,7 @@ Press C to start. Click the four visible projection-surface corners in the camer
 
 The status header is rendered outside the camera image so it does not change camera-pixel click coordinates or hide the image's top edge. The virtual output defaults to 1280 x 720 and can be configured with `--projection-width` and `--projection-height`.
 
-Calibration is held in memory for the current application session only. It is not persisted. After calibration, press P in the focused preview window to enable pointer movement. Press Space for an immediate software stop. Pointer movement also disarms automatically when tracking is lost, calibration is restarted, or the application exits.
+Calibration is held in memory for the current application session only. It is not persisted. After calibration, ensure the index fingertip is visible and press P in the focused preview window to enable pointer movement. Press Space for an immediate software stop. Pointer movement also disarms automatically when tracking is lost, calibration is restarted, or the application exits. After tracking recovers, press P again; activation is rejected while no fingertip is available. Restart clears the four selected corners and transform, so select all four corners and press Enter again before re-enabling the pointer.
 
 Calibration requires exactly four finite, distinct points forming a convex, non-degenerate quadrilateral. A valid convex quadrilateral can still be ordered incorrectly, so the interactive workflow guides the user through corner selection in sequence. Camera movement after calibration invalidates the transform; restart calibration if the camera moves.
 
