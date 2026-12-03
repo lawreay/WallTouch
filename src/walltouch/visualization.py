@@ -82,10 +82,11 @@ def draw_preview(
         1,
         cv2.LINE_AA,
     )
-    if performance_status:
+    performance_label = performance_status or f"FPS: {fps:.1f}"
+    if performance_label:
         cv2.putText(
             preview,
-            performance_status[:110],
+            performance_label[:110],
             (18, 82),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.48,
