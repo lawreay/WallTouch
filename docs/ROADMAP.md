@@ -21,7 +21,7 @@ This roadmap is the delivery plan. Work should proceed in order, and later phase
 - [x] Detect one hand using MediaPipe Tasks.
 - [x] Track the index fingertip landmark.
 - [x] Display normalized fingertip coordinates, FPS, and tracking status.
-- [x] Handle unavailable cameras, missing model files, and tracking loss.
+- [x] Handle unavailable cameras, missing model files, and tracking loss gracefully.
 - [x] Release the camera and detector on normal shutdown and camera startup failure.
 - [x] Add unit tests for camera errors, landmark extraction, and preview rendering.
 - [x] Add an explicit, checksum-verified model download script.
@@ -96,12 +96,16 @@ Phase 4 is deliberately incremental. The first deliverable is a reliable pinch-t
 
 ### Step 4.1 - Gesture signal and state machine
 
-- [ ] Extend hand observations to expose the thumb tip and index fingertip while retaining the existing fingertip tracking interface where practical.
-- [ ] Calculate normalized thumb-index distance using hand-relative scale so the gesture is less sensitive to camera distance.
-- [ ] Implement a pure, testable pinch state machine with separate engage and release thresholds (hysteresis).
-- [ ] Require a short stable hold before click activation and a stable release before another click can occur.
-- [ ] Ignore gesture input when pointer movement is disarmed or hand tracking is unavailable.
-- [ ] Add tests for noise, threshold boundaries, tracking loss during a pinch, and repeated-click prevention.
+- [x] Extend hand observations to expose thumb tip, index fingertip, and hand-relative scale while retaining the existing fingertip tracking interface.
+- [x] Calculate normalized thumb-index distance using wrist-to-middle-MCP scale.
+- [x] Implement a pure, testable pinch state machine with separate engage and release thresholds (hysteresis).
+- [x] Require a stable pinch before emitting one click intent and a stable release before another intent can occur.
+- [x] Provide an explicit disabled input and tracking-loss reset in the state-machine API.
+- [x] Add automated tests for noise, invalid inputs, tracking loss, disabled state, and repeated-click prevention.
+- [ ] Integrate the gesture state machine into the live application and gate it on explicit pointer activation.
+- [ ] Validate pinch thresholds and false-positive behavior using real camera samples.
+
+The current normalized thresholds (engage 0.35, release 0.55) and frame counts (3 to engage, 2 to release) are provisional defaults, not hardware-validated sensitivity settings.
 
 ### Step 4.2 - Safe click integration
 
