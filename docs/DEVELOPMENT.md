@@ -46,9 +46,9 @@ Optional arguments include `--camera-index`, `--width`, `--height`, `--projectio
 5. Press G to separately arm pinch-to-click. Keep the thumb and index finger apart until the preview reports that the detector is ready.
 6. Press G again to disarm pinch clicks.
 7. Press Space to disarm pointer movement and pinch clicks immediately.
-6. If tracking is temporarily lost, movement pauses while the pointer remains armed; movement resumes automatically when the fingertip returns.
-7. Press R to clear calibration and restart corner selection. Complete all four corners and press Enter again before re-enabling the pointer.
-8. Press Q to quit. Esc cancels an in-progress calibration or quits when calibration is not active.
+8. If tracking is temporarily lost, movement pauses while the pointer remains armed; movement resumes automatically when the fingertip returns.
+9. Press R to clear calibration and restart corner selection. Complete all four corners and press Enter again before re-enabling the pointer.
+10. Press Q to quit. Esc cancels an in-progress calibration or quits when calibration is not active.
 
 Calibration is not persisted between application runs. Pointer movement maps to the Windows primary display. Pinch clicks are separately gated by G and generate one left click after a stable pinch. The detector requires a stable finger release after activation or tracking loss. No keystrokes are generated.
 
