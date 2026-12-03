@@ -40,7 +40,8 @@ The application processes one hand. The detector runs locally. Gesture recogniti
 
 - `camera.py`: opens, reads from, and releases the webcam.
 - `tracking.py`: converts BGR frames to RGB, runs MediaPipe Tasks, and extracts the hand observation. `detect()` preserves the index-fingertip interface; `detect_hand()` returns the full observation.
-- `visualization.py`: draws fingertip position, coordinates, FPS, calibration, pointer, and eventually gesture status.
+- `visualization.py`: draws fingertip position, coordinates, rolling performance metrics, calibration, pointer, and gesture status.
+- `performance.py`: calculates rolling frame rate and mapped fingertip RMS variation in memory; it performs no file or network I/O.
 - `calibration.py`: validates four ordered camera-frame corners, builds a perspective homography, and maps camera pixels into projection coordinates.
 - `calibration_ui.py`: manages four-corner selection, restart, and cancel.
 - `pointer_control.py`: maps projection coordinates to desktop coordinates, applies smoothing/dead-zone behavior, and pauses movement during temporary tracking loss without disarming.
@@ -107,4 +108,6 @@ Drag is a separate, gated step. Do not add drag until pinch-to-click is reliable
 
 ## 9. Performance
 
-The owner observed approximately 15-25 FPS during initial webcam testing. This is not a sustained benchmark. Measure sustained frame rate, end-to-end pointer latency, jitter, and calibration accuracy on target hardware before optimization. Prefer a stable and understandable pipeline over premature concurrency or GPU-specific complexity.
+The preview displays rolling frame rate and fingertip variation over the latest 30 samples. Fingertip variation is the RMS radial deviation from the mapped-point centroid and is meaningful only while the user holds the fingertip stationary. Tracking loss clears the position samples. Metrics remain in memory and are not persisted.
+
+The displayed frame rate is a processing-loop estimate, not end-to-end pointer latency. The owner observed approximately 15-25 FPS during initial webcam testing; this is not a sustained benchmark. Measure sustained frame rate, end-to-end pointer latency, stationary-point jitter, and calibration accuracy on target hardware before optimization. Prefer a stable and understandable pipeline over premature concurrency or GPU-specific complexity.
