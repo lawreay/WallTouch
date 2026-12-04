@@ -45,7 +45,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
-            "Press C to calibrate, V to check accuracy, P to move, G to click, SPACE to stop, Q to quit."
+            "Press C to calibrate, V to check accuracy, P to move, G to click, " 
+            "SPACE to stop, Q to quit."
         )
     )
     parser.add_argument(
@@ -209,13 +210,15 @@ def run(
                     status = (
                         f"ACCURACY {len(accuracy_session.measurements) + 1}/9 | "
                         f"target X {x_percent}% Y {y_percent}% | "
-                        f"samples {min(len(accuracy_samples), 15)}/15 ready | Enter: capture | Esc: cancel"
+                        f"samples {min(len(accuracy_samples), 15)}/15 ready | " 
+                        "Enter: capture | Esc: cancel"
                     )
             elif accuracy_session.is_complete:
                 summary = accuracy_session.summary()
                 status = (
                     f"ACCURACY DONE | mean {summary.mean_error_px:.1f}px | "
-                    f"RMS {summary.rms_error_px:.1f}px | max {summary.max_error_px:.1f}px | V: repeat"
+                    f"RMS {summary.rms_error_px:.1f}px | max {summary.max_error_px:.1f}px | " 
+                    "V: repeat"
                 )
             elif calibration.collecting:
                 status = (
@@ -305,7 +308,8 @@ def run(
                     if accuracy_session.is_complete:
                         summary = accuracy_session.summary()
                         LOGGER.info(
-                            "Calibration accuracy complete: mean %.1f px, RMS %.1f px, max %.1f px.",
+                            "Calibration accuracy complete: mean %.1f px, " 
+                            "RMS %.1f px, max %.1f px.",
                             summary.mean_error_px,
                             summary.rms_error_px,
                             summary.max_error_px,
@@ -320,19 +324,26 @@ def run(
                     LOGGER.warning("%s", error)
             elif key == ord("v"):
                 if not calibration.is_calibrated:
-                    LOGGER.warning("Complete projection calibration before starting an accuracy check.")
+                    LOGGER.warning(
+                        "Complete projection calibration before starting an accuracy check."
+                    )
                 elif accuracy_session.active:
-                    LOGGER.warning("Accuracy check already active. Press Enter to capture or Esc to cancel.")
+                    LOGGER.warning(
+                        "Accuracy check already active. Press Enter to capture or Esc to cancel."
+                    )
                 else:
                     disarm_interaction()
                     accuracy_session.start()
                     accuracy_samples.clear()
                     LOGGER.info(
-                        "Accuracy check started. Mark the 3x3 reference grid at 10%%, 50%%, and 90%% of the projected surface."
+                        "Accuracy check started. Mark the 3x3 reference grid at " 
+                        "10%%, 50%%, and 90%% of the projected surface."
                     )
             elif key == ord("p"):
                 if accuracy_session.active:
-                    LOGGER.warning("Finish or cancel the accuracy check before enabling pointer movement.")
+                    LOGGER.warning(
+                        "Finish or cancel the accuracy check before enabling pointer movement."
+                    )
                     continue
                 activation_error = pointer_activation_error(
                     calibration.is_calibrated,
@@ -360,7 +371,9 @@ def run(
                     LOGGER.error("%s", error)
             elif key == ord("g"):
                 if accuracy_session.active:
-                    LOGGER.warning("Finish or cancel the accuracy check before enabling pinch clicks.")
+                    LOGGER.warning(
+                        "Finish or cancel the accuracy check before enabling pinch clicks."
+                    )
                 elif pointer_controller is None or not pointer_controller.enabled:
                     LOGGER.warning("Enable pointer movement with P before arming clicks.")
                 else:
