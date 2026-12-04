@@ -135,16 +135,16 @@ The current normalized thresholds (engage 0.35, release 0.55) and frame counts (
 - [x] Add rolling in-memory FPS and fingertip-variation diagnostics to the live preview.
 - [x] Add a three-sample median filter before pointer smoothing to reject isolated landmark spikes.
 - [x] Hold the pointer position while a pinch is being engaged or held, then resume from preserved filter history.
-- [ ] Hardware-validate pointer stability, pinch hold behavior, and lighting sensitivity.
+- [x] Hardware-validate pointer stability, pinch hold behavior, and lighting sensitivity (owner-reported pass for HW-55 to HW-59, 2026-12-04).
 - [ ] Measure sustained FPS across lighting conditions, pointer latency, jitter, and calibration accuracy.
 - [ ] Test camera placement and viewing angles.
 - [ ] Document supported hardware and known limitations.
 - [ ] Package the application for the supported Windows environment.
 - [ ] Complete security, privacy, usability, and recovery checks.
 
-**Stabilization note:** the median filter reduces isolated one-frame landmark spikes; the existing exponential smoothing and a 4-pixel default desktop dead zone further suppress small movement. Pointer movement pauses during the pinch-engage and pinch-held states. These changes are automated-test covered but not yet hardware-verified. They do not correct landmark loss or systematic tracking drift caused by poor lighting.
+**Stabilization note:** the owner reported HW-55 to HW-59 passed on 2026-12-04. The median filter reduces isolated one-frame landmark spikes; the existing exponential smoothing and a 4-pixel default desktop dead zone further suppress small movement. Pointer movement pauses during pinch engagement and pinch hold. This is qualitative owner-reported hardware verification; no numeric jitter or latency readings were supplied. These changes do not correct landmark loss or systematic tracking drift caused by poor lighting.
 
-**Exit criteria:** a reproducible release can be installed and used without a development environment.
+**Next focus:** define and implement a repeatable calibration-accuracy measurement across a grid of known points on the projection surface. Keep sensitivity adjustment deferred until default pointer behaviour is quantitatively characterized.\n\n**Exit criteria:** a reproducible release can be installed and used without a development environment.
 
 ## Change control
 
