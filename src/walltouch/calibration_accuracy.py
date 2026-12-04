@@ -126,7 +126,7 @@ class CalibrationAccuracySession:
             sample_count=len(points),
         )
         self.measurements.append(measurement)
-        if self.is_complete or len(self.measurements) == self.target_count:
+        if len(self.measurements) == self.target_count:
             self.active = False
         return measurement
 
