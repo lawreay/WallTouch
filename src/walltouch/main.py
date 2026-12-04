@@ -287,10 +287,15 @@ def run(
                     accuracy_samples.clear()
                     LOGGER.info(
                         "Accuracy target %d/9 (X %d%%, Y %d%%): "
+                        "expected (%.1f, %.1f), measured (%.1f, %.1f), "
                         "error %.1f px, sample spread %.1f px from %d samples.",
                         measurement.target_number,
                         measurement.target_x_percent,
                         measurement.target_y_percent,
+                        measurement.expected_point[0],
+                        measurement.expected_point[1],
+                        measurement.measured_point[0],
+                        measurement.measured_point[1],
                         measurement.error_px,
                         measurement.sample_spread_px,
                         measurement.sample_count,
