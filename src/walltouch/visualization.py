@@ -74,7 +74,7 @@ def draw_preview(
     )
     cv2.putText(
         preview,
-        "P: pointer  G: clicks  SPACE: stop  Q: quit",
+        "V: accuracy  P: pointer  G: clicks  SPACE: stop  Q: quit",
         (18, 55),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.48,
