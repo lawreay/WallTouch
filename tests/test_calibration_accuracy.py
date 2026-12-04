@@ -2,7 +2,7 @@
 
 import pytest
 
-from walltouch.calibration_accuracy import CalibrationAccuracySession, MIN_SAMPLE_COUNT
+from walltouch.calibration_accuracy import MIN_SAMPLE_COUNT, CalibrationAccuracySession
 
 
 def make_samples(x: float, y: float, count: int = 30):
