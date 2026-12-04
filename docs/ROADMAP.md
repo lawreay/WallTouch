@@ -146,7 +146,7 @@ The current normalized thresholds (engage 0.35, release 0.55) and frame counts (
 
 **Stabilization note:** the owner reported HW-55 to HW-59 passed on 2026-12-04. The median filter reduces isolated one-frame landmark spikes; the existing exponential smoothing and a 4-pixel default desktop dead zone further suppress small movement. Pointer movement pauses during pinch engagement and pinch hold. This is qualitative owner-reported hardware verification; no numeric jitter or latency readings were supplied. These changes do not correct landmark loss or systematic tracking drift caused by poor lighting.
 
-**Next focus:** define and implement a repeatable calibration-accuracy measurement across a grid of known points on the projection surface. Keep sensitivity adjustment deferred until default pointer behaviour is quantitatively characterized.
+**Next focus:** run and record the nine-point calibration-accuracy check on the owner's hardware, then use the baseline results to decide whether any calibration or pointer tuning is justified. Keep sensitivity adjustment deferred until default pointer behaviour is quantitatively characterized.
 
 **Exit criteria:** a reproducible release can be installed and used without a development environment.
 
