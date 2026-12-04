@@ -108,7 +108,9 @@ Filtering cannot recover missing landmarks or eliminate systematic drift caused 
 
 ## 9. Calibration accuracy measurement
 
-After a valid homography is active, the optional accuracy session captures the raw mapped fingertip position at a 3×3 grid of reference locations (10%, 50%, and 90% on each axis). The user physically marks those positions on the projected surface and captures each one with Enter. Each capture uses the coordinate-wise median of up to 30 recent mapped samples and requires at least 15. It reports per-target expected/measured coordinates, Euclidean error, and sample spread, then mean, RMS, and maximum error for the nine targets. The measurement is taken before pointer smoothing and dead-zone filtering. It therefore characterizes the calibration mapping plus landmark/placement noise, not end-to-end cursor accuracy. The session is opt-in with V, cancels with Esc, and keeps results in memory/console output only.\n\n## 10. Privacy and security
+After a valid homography is active, the optional accuracy session captures the raw mapped fingertip position at a 3×3 grid of reference locations (10%, 50%, and 90% on each axis). The user physically marks those positions on the projected surface and captures each one with Enter. Each capture uses the coordinate-wise median of up to 30 recent mapped samples and requires at least 15. It reports per-target expected/measured coordinates, Euclidean error, and sample spread, then mean, RMS, and maximum error for the nine targets. The measurement is taken before pointer smoothing and dead-zone filtering. It therefore characterizes the calibration mapping plus landmark/placement noise, not end-to-end cursor accuracy. The session is opt-in with V, cancels with Esc, and keeps results in memory/console output only.
+
+## 10. Privacy and security
 
 - Camera frames are processed locally and are not recorded or uploaded by WallTouch by default.
 - Do not add application-level analytics or telemetry.
