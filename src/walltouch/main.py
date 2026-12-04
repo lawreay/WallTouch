@@ -45,7 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
-            "Press C to calibrate, V to check accuracy, P to move, G to click, " 
+            "Press C to calibrate, V to check accuracy, P to move, G to click, "
             "SPACE to stop, Q to quit."
         )
     )
@@ -210,14 +210,14 @@ def run(
                     status = (
                         f"ACCURACY {len(accuracy_session.measurements) + 1}/9 | "
                         f"target X {x_percent}% Y {y_percent}% | "
-                        f"samples {min(len(accuracy_samples), 15)}/15 ready | " 
+                        f"samples {min(len(accuracy_samples), 15)}/15 ready | "
                         "Enter: capture | Esc: cancel"
                     )
             elif accuracy_session.is_complete:
                 summary = accuracy_session.summary()
                 status = (
                     f"ACCURACY DONE | mean {summary.mean_error_px:.1f}px | "
-                    f"RMS {summary.rms_error_px:.1f}px | max {summary.max_error_px:.1f}px | " 
+                    f"RMS {summary.rms_error_px:.1f}px | max {summary.max_error_px:.1f}px | "
                     "V: repeat"
                 )
             elif calibration.collecting:
@@ -308,7 +308,7 @@ def run(
                     if accuracy_session.is_complete:
                         summary = accuracy_session.summary()
                         LOGGER.info(
-                            "Calibration accuracy complete: mean %.1f px, " 
+                            "Calibration accuracy complete: mean %.1f px, "
                             "RMS %.1f px, max %.1f px.",
                             summary.mean_error_px,
                             summary.rms_error_px,
@@ -336,7 +336,7 @@ def run(
                     accuracy_session.start()
                     accuracy_samples.clear()
                     LOGGER.info(
-                        "Accuracy check started. Mark the 3x3 reference grid at " 
+                        "Accuracy check started. Mark the 3x3 reference grid at "
                         "10%%, 50%%, and 90%% of the projected surface."
                     )
             elif key == ord("p"):
