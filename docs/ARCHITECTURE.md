@@ -104,7 +104,7 @@ The pointer controller maps calibrated coordinates to desktop pixels, applies a 
 
 While pinch engagement is being confirmed or a pinch is held, the main loop suspends pointer updates. If tracking is lost during a pinch, suppression remains active while the detector awaits a stable finger release, so a still-held pinch cannot move the cursor when tracking returns. The last cursor position and filter history are retained during suppression. Pointer movement resumes only after the pinch state clears or the required release is observed. This is a cursor hold, not a drag operation.
 
-Filtering cannot recover missing landmarks or eliminate systematic drift caused by poor lighting, motion blur, occlusion, or camera exposure changes. The raw mapped fingertip jitter diagnostic remains useful for identifying those upstream tracking problems. Physical testing is required before tuning thresholds or claiming improved hardware performance.
+Filtering cannot recover missing landmarks or eliminate systematic drift caused by poor lighting, motion blur, occlusion, or camera exposure changes. The raw mapped fingertip jitter diagnostic remains useful for identifying those upstream tracking problems. The owner reported successful physical checks HW-55 to HW-59 on 2026-12-04. This qualitative result does not establish numeric accuracy or latency and does not justify changing thresholds without measurements.
 
 ## 9. Privacy and security
 

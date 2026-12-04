@@ -1,6 +1,6 @@
 # ADR-0003 - Pointer stabilization and pinch cursor hold
 
-- Status: Accepted for Phase 5 implementation; hardware validation pending
+- Status: Accepted; owner-reported hardware validation passed (HW-55 to HW-59, 2026-12-04)
 - Date: 2026-12-03
 
 ## Context
@@ -21,7 +21,7 @@ The owner observed visible cursor shaking and cursor movement while closing the 
 - The dead zone may suppress intentional movements smaller than four desktop pixels.
 - Cursor hold prevents finger closure from shifting the cursor during a click and remains active after tracking loss until a stable release is observed; it does not solve inaccurate or missing landmarks.
 - Lighting-induced tracking degradation remains an upstream limitation and must be measured on the actual camera.
-- Hardware tests HW-55 through HW-59 are required before claiming the stabilization is successful.
+- The owner reported HW-55 through HW-59 passed on 2026-12-04. This is qualitative validation; no numeric jitter or latency measurements were supplied.
 
 ## Alternatives considered
 
