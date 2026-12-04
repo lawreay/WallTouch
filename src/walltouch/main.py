@@ -347,10 +347,11 @@ def run(
                     )
             elif key == ord("p"):
                 if accuracy_session.active:
-                    LOGGER.warning(
-                        "Finish or cancel the accuracy check before enabling pointer movement."
+                    accuracy_session.cancel()
+                    accuracy_samples.clear()
+                    LOGGER.info(
+                        "Accuracy check cancelled by pointer activation request."
                     )
-                    continue
                 activation_error = pointer_activation_error(
                     calibration.is_calibrated,
                     mapped_point,
