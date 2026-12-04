@@ -216,7 +216,7 @@ def run(
                         f"ACCURACY {len(accuracy_session.measurements) + 1}/9 | "
                         f"TARGET {x_percent}% X {y_percent}% Y | "
                         f"{min(len(accuracy_samples), 30)}/15 SAMPLES | "
-                        ("ENTER: CAPTURE" if ready else "HOLD FINGERTIP STEADY")
+                        + ("ENTER: CAPTURE" if ready else "HOLD FINGERTIP STEADY")
                     )
             elif accuracy_session.is_complete:
                 summary = accuracy_session.summary()
