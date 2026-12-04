@@ -45,7 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
-            "Press C to calibrate, P to move, G to click, SPACE to stop, Q to quit."
+            "Press C to calibrate, V to check accuracy, P to move, G to click, SPACE to stop, Q to quit."
         )
     )
     parser.add_argument(
@@ -209,7 +209,7 @@ def run(
                     status = (
                         f"ACCURACY {len(accuracy_session.measurements) + 1}/9 | "
                         f"target X {x_percent}% Y {y_percent}% | "
-                        f"samples {len(accuracy_samples)}/15 | Enter: capture | Esc: cancel"
+                        f"samples {min(len(accuracy_samples), 15)}/15 ready | Enter: capture | Esc: cancel"
                     )
             elif accuracy_session.is_complete:
                 summary = accuracy_session.summary()
@@ -223,7 +223,7 @@ def run(
                     f"({len(calibration.corners)}/4) | Enter: finish | R: restart | Esc: cancel"
                 )
             elif calibration.is_calibrated:
-                status = "CALIBRATED | C: recalibrate | R: restart | Q: quit"
+                status = "CALIBRATED | V: accuracy check | C: recalibrate | R: restart | Q: quit"
             else:
                 status = "C: start calibration | Q or ESC: quit"
 
