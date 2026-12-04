@@ -134,9 +134,9 @@ The current normalized thresholds (engage 0.35, release 0.55) and frame counts (
 - [ ] Test different lighting and projection conditions.
 - [x] Add rolling in-memory FPS and fingertip-variation diagnostics to the live preview.
 - [x] Add a three-sample median filter before pointer smoothing to reject isolated landmark spikes.
-- [x] Hold the pointer position while a pinch is being engaged or held, then resume from preserved filter history.
+- [x] Hold the pointer position while a pinch is being engaged or held, then resume from preserved filter history.\n- [x] Add a nine-point calibration accuracy capture workflow with robust sample aggregation and error reporting.
 - [x] Hardware-validate pointer stability, pinch hold behavior, and lighting sensitivity (owner-reported pass for HW-55 to HW-59, 2026-12-04).
-- [ ] Measure sustained FPS across lighting conditions, pointer latency, jitter, and calibration accuracy.
+- [ ] Measure sustained FPS across lighting conditions, pointer latency, and stationary-point jitter.\n- [ ] Run and record the nine-point calibration accuracy check on the owner's hardware.
 - [ ] Test camera placement and viewing angles.
 - [ ] Document supported hardware and known limitations.
 - [ ] Package the application for the supported Windows environment.
