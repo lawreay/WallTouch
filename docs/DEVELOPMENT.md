@@ -85,7 +85,7 @@ The displayed frame rate is a rolling processing-loop estimate, not end-to-end p
 
 The pointer path uses a three-sample coordinate median to reject isolated landmark spikes, followed by the existing exponential smoothing and a 4-pixel default desktop dead zone. During pinch engagement and while a pinch is held, pointer updates are suspended so finger closure does not move the cursor. Filter history is retained and movement resumes after the gesture state clears.
 
-These are conservative input filters, not a lighting correction system. If lighting changes cause landmark jitter, drift, or tracking loss, the upstream hand-tracking signal still needs attention. Keep the raw fingertip variation diagnostic when comparing room conditions. Do not increase smoothing indefinitely: excessive filtering makes the pointer lag behind the hand.
+These are conservative input filters, not a lighting correction system. The owner reported HW-55 to HW-59 passed on 2026-12-04, covering idle stability, isolated spikes, pinch cursor hold, recovery, and lighting stress. No numeric jitter or latency readings were supplied. If lighting changes cause landmark jitter, drift, or tracking loss, the upstream hand-tracking signal still needs attention. Keep the raw fingertip variation diagnostic when comparing room conditions. Do not increase smoothing indefinitely: excessive filtering makes the pointer lag behind the hand.
 
 ## Automated checks
 
@@ -129,4 +129,4 @@ MediaPipe's published privacy notice says Tasks API inputs are processed on-devi
 
 ## Hardware test reporting
 
-Record the device, room conditions, test IDs, result, and observed limitations. Do not report a hardware test as passed unless it was actually performed.
+Record the device, room conditions, test IDs, result, and observed limitations. Do not report a hardware test as passed unless it was actually performed. The owner-reported HW-55 to HW-59 pass is recorded in `docs/HARDWARE_TEST_PLAN.md`; numeric benchmark values were not provided.
