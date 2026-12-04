@@ -227,7 +227,9 @@ def run(
             else:
                 status = "C: start calibration | Q or ESC: quit"
 
-            if (
+            if accuracy_session.active:
+                pointer_status = "POINTER OFF | ACCURACY CHECK"
+            elif (
                 pointer_controller is not None
                 and pointer_controller.enabled
                 and mapped_point is None
