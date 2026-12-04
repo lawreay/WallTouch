@@ -11,6 +11,7 @@ from pathlib import Path
 
 import cv2
 
+from walltouch.calibration import unmap_point
 from walltouch.calibration_accuracy import CalibrationAccuracySession
 from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
 from walltouch.camera import Camera, CameraError
@@ -201,17 +202,21 @@ def run(
                     LOGGER.error("Mouse click failed; interaction disabled: %s", error)
                     disarm_interaction()
 
+            accuracy_target_camera = None
             if accuracy_session.active:
                 target = accuracy_session.current_target
                 if target is None:
                     status = "ACCURACY CHECK | no remaining targets"
                 else:
-                    x_percent, y_percent, _expected = target
+                    x_percent, y_percent, expected = target
+                    if calibration.homography is not None:
+                        accuracy_target_camera = unmap_point(expected, calibration.homography)
+                    ready = len(accuracy_samples) >= 15
                     status = (
                         f"ACCURACY {len(accuracy_session.measurements) + 1}/9 | "
-                        f"target X {x_percent}% Y {y_percent}% | "
-                        f"samples {min(len(accuracy_samples), 15)}/15 ready | "
-                        "Enter: capture | Esc: cancel"
+                        f"TARGET {x_percent}% X {y_percent}% Y | "
+                        f"{min(len(accuracy_samples), 30)}/15 SAMPLES | "
+                        ("ENTER: CAPTURE" if ready else "HOLD FINGERTIP STEADY")
                     )
             elif accuracy_session.is_complete:
                 summary = accuracy_session.summary()
@@ -267,6 +272,7 @@ def run(
                 mapped_point=mapped_point,
                 output_size=projection_size,
                 performance_status=performance_status,
+                accuracy_target_camera=accuracy_target_camera,
             )
             cv2.imshow(WINDOW_NAME, preview)
 
