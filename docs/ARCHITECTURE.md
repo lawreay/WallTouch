@@ -43,7 +43,7 @@ The application processes one hand. The detector runs locally. Gesture recogniti
 - `visualization.py`: draws fingertip position, coordinates, rolling performance metrics, calibration, pointer, and gesture status.
 - `performance.py`: calculates rolling frame rate and mapped fingertip RMS variation in memory; it performs no file or network I/O.
 - `calibration.py`: validates four ordered camera-frame corners, builds a perspective homography, and maps camera pixels into projection coordinates.
-- `calibration_ui.py`: manages four-corner selection, restart, and cancel.
+- `calibration_ui.py`: manages four-corner selection, restart, and cancel.\n- `calibration_accuracy.py`: manages the optional nine-point calibration accuracy check, robust sample aggregation, and per-point/aggregate error calculations without file or network I/O.
 - `pointer_control.py`: maps projection coordinates to desktop coordinates, applies smoothing/dead-zone behavior, and pauses movement during temporary tracking loss without disarming. It also applies a three-sample coordinate median before exponential smoothing to reject isolated landmark spikes, and can hold the last cursor position during pinch engagement/hold without discarding filter history.
 - `pointer.py`: provides the Windows `user32` adapter for pointer movement and checked primary mouse-button down/up operations using `SendInput`.
 - `pointer_control.py`: contains the safety-gated pointer mapper and `MouseClickController`, which guarantees a release attempt after each press and retains pending-release state if release fails.
@@ -106,7 +106,7 @@ While pinch engagement is being confirmed or a pinch is held, the main loop susp
 
 Filtering cannot recover missing landmarks or eliminate systematic drift caused by poor lighting, motion blur, occlusion, or camera exposure changes. The raw mapped fingertip jitter diagnostic remains useful for identifying those upstream tracking problems. The owner reported successful physical checks HW-55 to HW-59 on 2026-12-04. This qualitative result does not establish numeric accuracy or latency and does not justify changing thresholds without measurements.
 
-## 9. Privacy and security
+## 9. Calibration accuracy measurement\n\nAfter a valid homography is active, the optional accuracy session captures the raw mapped fingertip position at a 3×3 grid of reference locations (10%, 50%, and 90% on each axis). The user physically marks those positions on the projected surface and captures each one with Enter. Each capture uses the coordinate-wise median of up to 30 recent mapped samples and requires at least 15. It reports per-target expected/measured coordinates, Euclidean error, and sample spread, then mean, RMS, and maximum error for the nine targets. The measurement is taken before pointer smoothing and dead-zone filtering. It therefore characterizes the calibration mapping plus landmark/placement noise, not end-to-end cursor accuracy. The session is opt-in with V, cancels with Esc, and keeps results in memory/console output only.\n\n## 10. Privacy and security
 
 - Camera frames are processed locally and are not recorded or uploaded by WallTouch by default.
 - Do not add application-level analytics or telemetry.
