@@ -40,3 +40,17 @@ def test_preview_renders_calibration_corners_and_mapped_point() -> None:
 
     assert preview.shape == (480 + PREVIEW_HEADER_HEIGHT, 640, 3)
     assert np.any(preview != 0)
+
+
+def test_preview_renders_accuracy_target_crosshair() -> None:
+    frame = np.zeros((120, 160, 3), dtype=np.uint8)
+
+    preview = draw_preview(
+        frame,
+        FingerPoint(0.5, 0.5, 0.0),
+        25.0,
+        accuracy_target_camera=(80.0, 60.0),
+    )
+
+    target_pixel = preview[PREVIEW_HEADER_HEIGHT + 60, 80]
+    assert tuple(target_pixel) == (0, 215, 255)

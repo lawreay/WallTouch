@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from walltouch.calibration import build_homography, map_point
+from walltouch.calibration import build_homography, map_point, unmap_point
 
 
 def test_maps_rectangular_camera_corners_to_output_corners() -> None:
@@ -48,6 +48,22 @@ def test_rejects_non_finite_corner() -> None:
             [(0, 0), (10, 0), (10, 10), (float("nan"), 10)],
             (800, 600),
         )
+
+
+def test_unmaps_projection_point_back_to_camera_coordinates() -> None:
+    matrix = build_homography(
+        [(100, 50), (500, 50), (500, 350), (100, 350)],
+        (800, 600),
+    )
+    projection_point = map_point((275, 190), matrix)
+    assert unmap_point(projection_point, matrix) == pytest.approx((275, 190), abs=1e-3)
+
+
+def test_rejects_invalid_inverse_mapping_input() -> None:
+    with pytest.raises(ValueError):
+        unmap_point((float("nan"), 2), np.eye(3))
+    with pytest.raises(ValueError, match="invertible"):
+        unmap_point((2, 3), np.zeros((3, 3)))
 
 
 def test_rejects_invalid_point_and_matrix() -> None:
