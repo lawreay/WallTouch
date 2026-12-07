@@ -48,7 +48,8 @@ Optional arguments include `--camera-index`, `--width`, `--height`, `--projectio
 7. Press Space to disarm pointer movement and pinch clicks immediately.
 8. If tracking is temporarily lost, movement pauses while the pointer remains armed; movement resumes automatically when the fingertip returns.
 9. Press R to clear calibration and restart corner selection. Complete all four corners and press Enter again before re-enabling the pointer.
-10. Press Q to quit. Esc cancels an in-progress calibration or quits when calibration is not active.
+10. Press V after calibration to start the nine-point accuracy check. Keep pointer movement disabled, place your fingertip on each physical 3×3 reference mark, and press Enter to capture it. Esc cancels the check.
+11. Press Q to quit. Esc cancels an in-progress calibration or accuracy check, or quits when neither is active.
 
 Calibration is not persisted between application runs. Pointer movement maps to the Windows primary display. Pinch clicks are separately gated by G and generate one left click after a stable pinch. The detector requires a stable finger release after activation or tracking loss. No keystrokes are generated.
 
@@ -86,6 +87,12 @@ The displayed frame rate is a rolling processing-loop estimate, not end-to-end p
 The pointer path uses a three-sample coordinate median to reject isolated landmark spikes, followed by the existing exponential smoothing and a 4-pixel default desktop dead zone. During pinch engagement and while a pinch is held, pointer updates are suspended so finger closure does not move the cursor. Filter history is retained and movement resumes after the gesture state clears.
 
 These are conservative input filters, not a lighting correction system. The owner reported HW-55 to HW-59 passed on 2026-12-04, covering idle stability, isolated spikes, pinch cursor hold, recovery, and lighting stress. No numeric jitter or latency readings were supplied. If lighting changes cause landmark jitter, drift, or tracking loss, the upstream hand-tracking signal still needs attention. Keep the raw fingertip variation diagnostic when comparing room conditions. Do not increase smoothing indefinitely: excessive filtering makes the pointer lag behind the hand.
+
+## Phase 5 calibration accuracy check
+
+The V key starts a nine-point check after calibration. WallTouch overlays a yellow crosshair at the current reference point in the mirrored camera preview, using the inverse calibration transform to place the marker on the camera image. Place the index fingertip on the centre of that crosshair. The live sample count must reach 15 before Enter captures the point; the marker advances automatically after each capture. Ensure `--projection-width` and `--projection-height` match the projected desktop resolution. Before starting, use a ruler and removable tape to mark reference positions at 10%, 50%, and 90% of the projected surface width and height. Visit the targets left-to-right, top-to-bottom. Keep the pointer disarmed, hold the index fingertip on each mark, wait until at least 15 recent mapped samples are available (the rolling buffer holds up to 30), then press Enter.
+
+WallTouch uses the coordinate-wise median of the recent raw mapped points, before pointer smoothing and the movement dead zone. It logs the expected and measured output coordinates, Euclidean error in projection pixels, and sample spread for each target. After all nine targets, it reports mean, RMS, and maximum error. These values include camera landmark noise and physical fingertip placement error as well as calibration mapping error. No results are saved to disk. No pass/fail threshold is defined until baseline measurements are collected.
 
 ## Automated checks
 

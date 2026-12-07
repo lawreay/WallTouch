@@ -77,3 +77,23 @@ def map_point(point: Point2D, homography: Homography) -> Point2D:
         raise ValueError("Point could not be mapped using this homography.")
 
     return float(mapped[0]), float(mapped[1])
+
+
+def unmap_point(point: Point2D, homography: Homography) -> Point2D:
+    """Map one projection coordinate back into the calibrated camera frame."""
+    coordinates = np.asarray(point, dtype=np.float64)
+    matrix = np.asarray(homography, dtype=np.float64)
+
+    if coordinates.shape != (2,) or not np.isfinite(coordinates).all():
+        raise ValueError("Point must contain two finite coordinates.")
+    if matrix.shape != (3, 3) or not np.isfinite(matrix).all():
+        raise ValueError("Homography must be a finite 3x3 matrix.")
+    if abs(float(np.linalg.det(matrix))) < 1e-12:
+        raise ValueError("Homography must be invertible.")
+
+    inverse = np.linalg.inv(matrix)
+    source = coordinates.astype(np.float32).reshape((1, 1, 2))
+    mapped = cv2.perspectiveTransform(source, inverse)[0, 0]
+    if not np.isfinite(mapped).all():
+        raise ValueError("Point could not be mapped using the inverse homography.")
+    return float(mapped[0]), float(mapped[1])

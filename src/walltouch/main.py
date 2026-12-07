@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import logging
 import time
+from collections import deque
 from math import isfinite
 from pathlib import Path
 
 import cv2
 
+from walltouch.calibration import unmap_point
+from walltouch.calibration_accuracy import CalibrationAccuracySession
 from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
 from walltouch.camera import Camera, CameraError
 from walltouch.gestures import PinchClickDetector
@@ -43,7 +46,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
-            "Press C to calibrate, P to move, G to click, SPACE to stop, Q to quit."
+            "Press C to calibrate, V to check accuracy, P to move, G to click, "
+            "SPACE to stop, Q to quit."
         )
     )
     parser.add_argument(
@@ -100,6 +104,8 @@ def run(
     gesture_detector = PinchClickDetector()
     gestures_enabled = False
     performance_monitor = PerformanceMonitor(window_size=30)
+    accuracy_session = CalibrationAccuracySession(output_size=projection_size)
+    accuracy_samples: deque[tuple[float, float]] = deque(maxlen=30)
 
     def disarm_interaction() -> None:
         """Stop pointer and gesture input, retrying any pending button release."""
@@ -149,6 +155,11 @@ def run(
                 mapped_point = calibration.map(camera_point)
 
             performance = performance_monitor.update(current_time, mapped_point)
+            if accuracy_session.active:
+                if mapped_point is None:
+                    accuracy_samples.clear()
+                else:
+                    accuracy_samples.append(mapped_point)
             jitter_text = (
                 f"{performance.fingertip_jitter_px:.1f} px (hold still)"
                 if performance.fingertip_jitter_px is not None
@@ -191,17 +202,42 @@ def run(
                     LOGGER.error("Mouse click failed; interaction disabled: %s", error)
                     disarm_interaction()
 
-            if calibration.collecting:
+            accuracy_target_camera = None
+            if accuracy_session.active:
+                target = accuracy_session.current_target
+                if target is None:
+                    status = "ACCURACY CHECK | no remaining targets"
+                else:
+                    x_percent, y_percent, expected = target
+                    if calibration.homography is not None:
+                        accuracy_target_camera = unmap_point(expected, calibration.homography)
+                    ready = len(accuracy_samples) >= 15
+                    status = (
+                        f"ACCURACY {len(accuracy_session.measurements) + 1}/9 | "
+                        f"TARGET {x_percent}% X {y_percent}% Y | "
+                        f"{min(len(accuracy_samples), 30)}/15 SAMPLES | "
+                        + ("ENTER: CAPTURE" if ready else "HOLD FINGERTIP STEADY")
+                    )
+            elif accuracy_session.is_complete:
+                summary = accuracy_session.summary()
+                status = (
+                    f"ACCURACY DONE | mean {summary.mean_error_px:.1f}px | "
+                    f"RMS {summary.rms_error_px:.1f}px | max {summary.max_error_px:.1f}px | "
+                    "V: repeat"
+                )
+            elif calibration.collecting:
                 status = (
                     f"CALIBRATION: click {calibration.next_corner_label} corner "
                     f"({len(calibration.corners)}/4) | Enter: finish | R: restart | Esc: cancel"
                 )
             elif calibration.is_calibrated:
-                status = "CALIBRATED | C: recalibrate | R: restart | Q: quit"
+                status = "CALIBRATED | V: accuracy check | C: recalibrate | R: restart | Q: quit"
             else:
                 status = "C: start calibration | Q or ESC: quit"
 
-            if (
+            if accuracy_session.active:
+                pointer_status = "POINTER OFF | ACCURACY CHECK"
+            elif (
                 pointer_controller is not None
                 and pointer_controller.enabled
                 and mapped_point is None
@@ -236,6 +272,7 @@ def run(
                 mapped_point=mapped_point,
                 output_size=projection_size,
                 performance_status=performance_status,
+                accuracy_target_camera=accuracy_target_camera,
             )
             cv2.imshow(WINDOW_NAME, preview)
 
@@ -245,19 +282,76 @@ def run(
 
             if key == ord("c"):
                 disarm_interaction()
+                accuracy_session.cancel()
+                accuracy_samples.clear()
                 calibration.begin()
                 LOGGER.info("Calibration started. Click the four surface corners in order.")
             elif key == ord("r"):
                 disarm_interaction()
+                accuracy_session.cancel()
+                accuracy_samples.clear()
                 calibration.restart()
                 LOGGER.info("Calibration corner selection restarted.")
+            elif key in (10, 13) and accuracy_session.active:
+                try:
+                    measurement = accuracy_session.capture(tuple(accuracy_samples))
+                    accuracy_samples.clear()
+                    LOGGER.info(
+                        "Accuracy target %d/9 (X %d%%, Y %d%%): "
+                        "expected (%.1f, %.1f), measured (%.1f, %.1f), "
+                        "error %.1f px, sample spread %.1f px from %d samples.",
+                        measurement.target_number,
+                        measurement.target_x_percent,
+                        measurement.target_y_percent,
+                        measurement.expected_point[0],
+                        measurement.expected_point[1],
+                        measurement.measured_point[0],
+                        measurement.measured_point[1],
+                        measurement.error_px,
+                        measurement.sample_spread_px,
+                        measurement.sample_count,
+                    )
+                    if accuracy_session.is_complete:
+                        summary = accuracy_session.summary()
+                        LOGGER.info(
+                            "Calibration accuracy complete: mean %.1f px, "
+                            "RMS %.1f px, max %.1f px.",
+                            summary.mean_error_px,
+                            summary.rms_error_px,
+                            summary.max_error_px,
+                        )
+                except ValueError as error:
+                    LOGGER.warning("%s", error)
             elif key in (10, 13) and calibration.collecting:
                 try:
                     calibration.complete()
                     LOGGER.info("Calibration completed. Pointer movement remains disabled.")
                 except ValueError as error:
                     LOGGER.warning("%s", error)
+            elif key == ord("v"):
+                if not calibration.is_calibrated:
+                    LOGGER.warning(
+                        "Complete projection calibration before starting an accuracy check."
+                    )
+                elif accuracy_session.active:
+                    LOGGER.warning(
+                        "Accuracy check already active. Press Enter to capture or Esc to cancel."
+                    )
+                else:
+                    disarm_interaction()
+                    accuracy_session.start()
+                    accuracy_samples.clear()
+                    LOGGER.info(
+                        "Accuracy check started. Mark the 3x3 reference grid at "
+                        "10%%, 50%%, and 90%% of the projected surface."
+                    )
             elif key == ord("p"):
+                if accuracy_session.active:
+                    accuracy_session.cancel()
+                    accuracy_samples.clear()
+                    LOGGER.info(
+                        "Accuracy check cancelled by pointer activation request."
+                    )
                 activation_error = pointer_activation_error(
                     calibration.is_calibrated,
                     mapped_point,
@@ -283,7 +377,11 @@ def run(
                 except PointerError as error:
                     LOGGER.error("%s", error)
             elif key == ord("g"):
-                if pointer_controller is None or not pointer_controller.enabled:
+                if accuracy_session.active:
+                    LOGGER.warning(
+                        "Finish or cancel the accuracy check before enabling pinch clicks."
+                    )
+                elif pointer_controller is None or not pointer_controller.enabled:
                     LOGGER.warning("Enable pointer movement with P before arming clicks.")
                 else:
                     gestures_enabled = not gestures_enabled
@@ -301,6 +399,10 @@ def run(
             elif key == ord(" "):
                 disarm_interaction()
                 LOGGER.info("Desktop pointer and click input disabled.")
+            elif key == 27 and accuracy_session.active:
+                accuracy_session.cancel()
+                accuracy_samples.clear()
+                LOGGER.info("Calibration accuracy check cancelled.")
             elif key == 27 and calibration.collecting:
                 disarm_interaction()
                 calibration.cancel()

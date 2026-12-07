@@ -12,7 +12,7 @@ Initial target: Windows 10/11, Python 3.11, webcam, projector, and a flat projec
 
 The application opens a webcam, tracks the index fingertip, calibrates the projected surface, and moves the Windows desktop pointer after explicit activation. During temporary tracking loss, pointer movement pauses and resumes automatically when tracking returns. Space remains the emergency stop.
 
-The owner has verified calibration, calibration restart, pointer activation, and automatic pointer recovery. On 2026-12-04, the owner reported that hardware checks HW-55 to HW-59 passed: idle stability, spike rejection, pinch cursor hold, post-pinch recovery, and lighting stress. These are qualitative checks; no numeric jitter or latency measurements were supplied. The pointer path cannot compensate for poor lighting that causes unstable or missing hand landmarks. The preview reports rolling FPS and mapped fingertip variation. Quantitative end-to-end latency and full-surface calibration accuracy remain outstanding.
+The owner has verified calibration, calibration restart, pointer activation, and automatic pointer recovery. On 2026-12-04, the owner reported that hardware checks HW-55 to HW-59 passed: idle stability, spike rejection, pinch cursor hold, post-pinch recovery, and lighting stress. These are qualitative checks; no numeric jitter or latency measurements were supplied. The pointer path cannot compensate for poor lighting that causes unstable or missing hand landmarks. The preview reports rolling FPS and mapped fingertip variation. The nine-point calibration accuracy check is implemented; its physical measurements and quantitative end-to-end latency remain outstanding.
 
 Phase 4 now includes a unit-tested pinch state machine and live left-click integration. Pointer movement is armed with P; pinch clicks require the separate G activation. Each stable pinch generates one left click, with a guaranteed release attempt. The owner confirmed that basic pinch-to-click works on the Windows setup. The full HW-40 to HW-48 regression checklist and threshold characterization remain outstanding. Drag is deferred until the complete reliability checks pass.
 
@@ -67,7 +67,8 @@ python -m walltouch.main
 - **G:** arm or disarm pinch-to-click after pointer movement is enabled.
 - **Space:** disarm pointer movement and pinch clicks immediately.
 - **R:** clear calibration and restart corner selection.
-- **Q / Esc:** quit (Esc also cancels an active calibration).
+- **V:** start a nine-point calibration accuracy check after calibration. Follow the yellow on-preview crosshair through nine targets at 10%, 50%, and 90% of the projected surface; hold the fingertip on each marker until 15 samples are ready, then press Enter. Esc cancels.
+- **Q / Esc:** quit (Esc also cancels an active calibration or accuracy check).
 
 During temporary tracking loss, pointer movement pauses while the pointer remains armed. Movement resumes automatically when the fingertip is detected again. Pinch clicks are separately opt-in with G and require a stable finger release after activation or tracking loss before a new pinch can click.
 

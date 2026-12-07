@@ -23,6 +23,7 @@ def draw_preview(
     mapped_point: Point2D | None = None,
     output_size: tuple[int, int] | None = None,
     performance_status: str | None = None,
+    accuracy_target_camera: Point2D | None = None,
 ) -> np.ndarray:
     """Draw tracking status, calibration selections, and mapped output preview."""
     frame_height, frame_width = frame.shape[:2]
@@ -74,7 +75,7 @@ def draw_preview(
     )
     cv2.putText(
         preview,
-        "P: pointer  G: clicks  SPACE: stop  Q: quit",
+        "V: accuracy  P: pointer  G: clicks  SPACE: stop  Q: quit",
         (18, 55),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.48,
@@ -123,6 +124,26 @@ def draw_preview(
                 color=(0, 200, 255),
                 thickness=2,
             )
+
+    if accuracy_target_camera is not None:
+        target_x = round(accuracy_target_camera[0])
+        target_y = round(accuracy_target_camera[1] + PREVIEW_HEADER_HEIGHT)
+        cv2.circle(preview, (target_x, target_y), 24, (0, 215, 255), 3)
+        cv2.circle(preview, (target_x, target_y), 8, (0, 215, 255), 2)
+        cv2.line(preview, (target_x - 34, target_y), (target_x + 34, target_y), (0, 215, 255), 2)
+        cv2.line(preview, (target_x, target_y - 34), (target_x, target_y + 34), (0, 215, 255), 2)
+        text_x = max(12, min(target_x - 90, frame_width - 190))
+        text_y = max(PREVIEW_HEADER_HEIGHT + 22, target_y - 34)
+        cv2.putText(
+            preview,
+            "PLACE FINGERTIP HERE",
+            (text_x, text_y),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.48,
+            (0, 215, 255),
+            2,
+            cv2.LINE_AA,
+        )
 
     if calibration_status:
         cv2.putText(
