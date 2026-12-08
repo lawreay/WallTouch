@@ -29,6 +29,7 @@ class GlobalEmergencyStop:
             except OSError as error:
                 raise OSError("Could not load the Windows keyboard API.") from error
 
+            self._user32 = user32
             get_async_key_state = user32.GetAsyncKeyState
             get_async_key_state.argtypes = (ctypes.c_int,)
             get_async_key_state.restype = ctypes.c_short
