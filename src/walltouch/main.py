@@ -19,6 +19,7 @@ from walltouch.gestures import PinchClickDetector
 from walltouch.performance import PerformanceMonitor
 from walltouch.pointer import PointerError, WindowsPointer
 from walltouch.pointer_control import (
+    AccuracyCheckInteractionActivation,
     CalibrationInteractionRestore,
     MouseClickController,
     PointerController,
@@ -111,6 +112,7 @@ def run(
     accuracy_session = CalibrationAccuracySession(output_size=projection_size)
     accuracy_samples: deque[tuple[float, float]] = deque(maxlen=30)
     calibration_restore = CalibrationInteractionRestore()
+    accuracy_activation = AccuracyCheckInteractionActivation()
 
     def disarm_interaction() -> None:
         """Stop pointer and gesture input, retrying any pending button release."""
@@ -178,6 +180,33 @@ def run(
                     "A stable finger release is required before another click.",
                     "re-armed" if gestures_enabled else "remain disarmed",
                 )
+
+            if accuracy_activation.activate_if_ready(
+                accuracy_complete=accuracy_session.is_complete,
+                fingertip_available=mapped_point is not None,
+                button_released=(
+                    click_controller is None or not click_controller.button_may_be_down
+                ),
+            ):
+                try:
+                    if pointer_controller is None:
+                        pointer_backend = WindowsPointer()
+                        pointer_controller = PointerController(
+                            pointer_backend,
+                            smoothing=pointer_smoothing,
+                            dead_zone=pointer_dead_zone,
+                        )
+                        click_controller = MouseClickController(pointer_backend)
+                    pointer_controller.enable()
+                    gesture_detector.reset()
+                    gestures_enabled = True
+                    LOGGER.warning(
+                        "ACCURACY CHECK COMPLETE. DESKTOP POINTER AND PINCH CLICKS "
+                        "AUTOMATICALLY ENABLED. Press SPACE immediately to stop."
+                    )
+                except PointerError as error:
+                    LOGGER.error("Automatic pointer activation failed: %s", error)
+                    disarm_interaction()
 
             performance = performance_monitor.update(current_time, mapped_point)
             if accuracy_session.active:
@@ -319,6 +348,7 @@ def run(
                 calibration.begin()
                 LOGGER.info("Calibration started. Click the four surface corners in order.")
             elif key == ord("r"):
+                accuracy_activation.cancel()
                 if not calibration.collecting:
                     calibration_restore.capture(
                         pointer_enabled=(
@@ -378,6 +408,7 @@ def run(
                     LOGGER.warning("%s", error)
             elif key == ord("v"):
                 calibration_restore.cancel()
+                accuracy_activation.cancel()
                 if not calibration.is_calibrated:
                     LOGGER.warning(
                         "Complete projection calibration before starting an accuracy check."
@@ -389,6 +420,7 @@ def run(
                 else:
                     disarm_interaction()
                     accuracy_session.start()
+                    accuracy_activation.request()
                     accuracy_samples.clear()
                     LOGGER.info(
                         "Accuracy check started. Mark the 3x3 reference grid at "
@@ -396,6 +428,7 @@ def run(
                     )
             elif key == ord("p"):
                 calibration_restore.cancel()
+                accuracy_activation.cancel()
                 if accuracy_session.active:
                     accuracy_session.cancel()
                     accuracy_samples.clear()
@@ -448,9 +481,11 @@ def run(
                     )
             elif key == ord(" "):
                 calibration_restore.cancel()
+                accuracy_activation.cancel()
                 disarm_interaction()
                 LOGGER.info("Desktop pointer and click input disabled.")
             elif key == 27 and accuracy_session.active:
+                accuracy_activation.cancel()
                 accuracy_session.cancel()
                 accuracy_samples.clear()
                 LOGGER.info("Calibration accuracy check cancelled.")
@@ -460,6 +495,7 @@ def run(
                 calibration.cancel()
                 LOGGER.info("Calibration cancelled.")
             elif key in (ord("q"), 27):
+                accuracy_activation.cancel()
                 calibration_restore.cancel()
                 disarm_interaction()
                 break
