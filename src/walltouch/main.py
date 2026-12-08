@@ -408,7 +408,6 @@ def run(
                     LOGGER.warning("%s", error)
             elif key == ord("v"):
                 calibration_restore.cancel()
-                accuracy_activation.cancel()
                 if not calibration.is_calibrated:
                     LOGGER.warning(
                         "Complete projection calibration before starting an accuracy check."
@@ -418,6 +417,7 @@ def run(
                         "Accuracy check already active. Press Enter to capture or Esc to cancel."
                     )
                 else:
+                    accuracy_activation.cancel()
                     disarm_interaction()
                     accuracy_session.start()
                     accuracy_activation.request()
