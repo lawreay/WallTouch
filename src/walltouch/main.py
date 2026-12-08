@@ -159,7 +159,16 @@ def run(
                 camera_point = (fingertip.x * (frame_width - 1), fingertip.y * (frame_height - 1))
                 mapped_point = calibration.map(camera_point)
 
-            restored_clicks = calibration_restore.restore_if_ready(mapped_point is not None)
+            if click_controller is not None and click_controller.button_may_be_down:
+                try:
+                    click_controller.release()
+                except (PointerError, OSError) as error:
+                    LOGGER.error("Mouse button release is still pending: %s", error)
+
+            restored_clicks = calibration_restore.restore_if_ready(
+                mapped_point is not None
+                and (click_controller is None or not click_controller.button_may_be_down)
+            )
             if restored_clicks is not None and pointer_controller is not None:
                 pointer_controller.enable()
                 gesture_detector.reset()
