@@ -18,7 +18,11 @@ from walltouch.camera import Camera, CameraError
 from walltouch.gestures import PinchClickDetector
 from walltouch.performance import PerformanceMonitor
 from walltouch.pointer import PointerError, WindowsPointer
-from walltouch.pointer_control import MouseClickController, PointerController
+from walltouch.pointer_control import (
+    CalibrationInteractionRestore,
+    MouseClickController,
+    PointerController,
+)
 from walltouch.tracking import HandTracker
 from walltouch.visualization import PREVIEW_HEADER_HEIGHT, draw_preview
 
@@ -106,6 +110,7 @@ def run(
     performance_monitor = PerformanceMonitor(window_size=30)
     accuracy_session = CalibrationAccuracySession(output_size=projection_size)
     accuracy_samples: deque[tuple[float, float]] = deque(maxlen=30)
+    calibration_restore = CalibrationInteractionRestore()
 
     def disarm_interaction() -> None:
         """Stop pointer and gesture input, retrying any pending button release."""
@@ -153,6 +158,17 @@ def run(
             if calibration.is_calibrated and fingertip is not None:
                 camera_point = (fingertip.x * (frame_width - 1), fingertip.y * (frame_height - 1))
                 mapped_point = calibration.map(camera_point)
+
+            restored_clicks = calibration_restore.restore_if_ready(mapped_point is not None)
+            if restored_clicks is not None and pointer_controller is not None:
+                pointer_controller.enable()
+                gesture_detector.reset()
+                gestures_enabled = restored_clicks
+                LOGGER.info(
+                    "Recalibration complete. Pointer movement restored; pinch clicks %s. "
+                    "A stable finger release is required before another click.",
+                    "re-armed" if gestures_enabled else "remain disarmed",
+                )
 
             performance = performance_monitor.update(current_time, mapped_point)
             if accuracy_session.active:
@@ -281,12 +297,26 @@ def run(
                 key = ord(chr(key).lower())
 
             if key == ord("c"):
+                if not calibration.collecting:
+                    calibration_restore.capture(
+                        pointer_enabled=(
+                            pointer_controller is not None and pointer_controller.enabled
+                        ),
+                        clicks_enabled=gestures_enabled,
+                    )
                 disarm_interaction()
                 accuracy_session.cancel()
                 accuracy_samples.clear()
                 calibration.begin()
                 LOGGER.info("Calibration started. Click the four surface corners in order.")
             elif key == ord("r"):
+                if not calibration.collecting:
+                    calibration_restore.capture(
+                        pointer_enabled=(
+                            pointer_controller is not None and pointer_controller.enabled
+                        ),
+                        clicks_enabled=gestures_enabled,
+                    )
                 disarm_interaction()
                 accuracy_session.cancel()
                 accuracy_samples.clear()
@@ -325,10 +355,20 @@ def run(
             elif key in (10, 13) and calibration.collecting:
                 try:
                     calibration.complete()
-                    LOGGER.info("Calibration completed. Pointer movement remains disabled.")
+                    calibration_restore.calibration_completed()
+                    if calibration_restore.pending:
+                        LOGGER.info(
+                            "Calibration completed. Previous pointer/click state will be "
+                            "restored when a fingertip is visible."
+                        )
+                    else:
+                        LOGGER.info(
+                            "Calibration completed. Pointer movement remains disabled."
+                        )
                 except ValueError as error:
                     LOGGER.warning("%s", error)
             elif key == ord("v"):
+                calibration_restore.cancel()
                 if not calibration.is_calibrated:
                     LOGGER.warning(
                         "Complete projection calibration before starting an accuracy check."
@@ -346,6 +386,7 @@ def run(
                         "10%%, 50%%, and 90%% of the projected surface."
                     )
             elif key == ord("p"):
+                calibration_restore.cancel()
                 if accuracy_session.active:
                     accuracy_session.cancel()
                     accuracy_samples.clear()
@@ -397,6 +438,7 @@ def run(
                         "ENABLED" if gestures_enabled else "DISABLED",
                     )
             elif key == ord(" "):
+                calibration_restore.cancel()
                 disarm_interaction()
                 LOGGER.info("Desktop pointer and click input disabled.")
             elif key == 27 and accuracy_session.active:
@@ -404,10 +446,12 @@ def run(
                 accuracy_samples.clear()
                 LOGGER.info("Calibration accuracy check cancelled.")
             elif key == 27 and calibration.collecting:
+                calibration_restore.cancel()
                 disarm_interaction()
                 calibration.cancel()
                 LOGGER.info("Calibration cancelled.")
             elif key in (ord("q"), 27):
+                calibration_restore.cancel()
                 disarm_interaction()
                 break
     finally:
