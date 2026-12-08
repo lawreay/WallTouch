@@ -216,3 +216,41 @@ class CalibrationInteractionRestore:
         self._pointer_was_enabled = False
         self._clicks_were_enabled = False
         self._pending = False
+
+
+
+class AccuracyCheckInteractionActivation:
+    """Arm pointer and pinch clicks after a completed accuracy check."""
+
+    def __init__(self) -> None:
+        self._pending = False
+
+    @property
+    def pending(self) -> bool:
+        """Whether a completed accuracy check is waiting for safe activation."""
+        return self._pending
+
+    def request(self) -> None:
+        """Queue automatic activation for the current accuracy check."""
+        self._pending = True
+
+    def activate_if_ready(
+        self,
+        accuracy_complete: bool,
+        fingertip_available: bool,
+        button_released: bool,
+    ) -> bool:
+        """Return true once completion and all input-safety conditions are met."""
+        if not (
+            self._pending
+            and accuracy_complete
+            and fingertip_available
+            and button_released
+        ):
+            return False
+        self.cancel()
+        return True
+
+    def cancel(self) -> None:
+        """Cancel automatic activation after an explicit user action."""
+        self._pending = False
