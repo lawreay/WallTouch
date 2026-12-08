@@ -14,7 +14,7 @@ class FakeKeyboard:
         self.down: set[int] = set()
 
     def key_state(self, key: int) -> int:
-        return KEY_DOWN_MASK if key in self.down else 0
+        return -KEY_DOWN_MASK if key in self.down else 0
 
     def press_chord(self) -> None:
         self.down.update((VK_CONTROL, VK_MENU, VK_SPACE))
