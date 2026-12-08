@@ -22,7 +22,7 @@ Automated tests cannot prove camera visibility, projection geometry, or real-roo
 | HW-57 | Pinch cursor hold | Arm P and G, then slowly close thumb and index finger | **PASS (owner-reported, 2026-12-04):** cursor held during pinch and click interaction worked |
 | HW-58 | Resume after pinch | Release fingers after HW-57 and move index fingertip slowly | **PASS (owner-reported, 2026-12-04):** pointer resumed smoothly |
 | HW-59 | Lighting stress | Repeat HW-55 and HW-57 in bright, dim, and uneven lighting | **PASS (owner-reported, 2026-12-04):** user reported all stabilization checks good across tested lighting conditions |
-| HW-60 | Nine-point calibration accuracy | Set `--projection-width` and `--projection-height` to the projected desktop resolution. Mark a 3×3 reference grid at 10%, 50%, and 90% of the projection width and height. Calibrate, press V, then hold the fingertip at each mark and press Enter after at least 15 samples are ready | Record per-point expected/measured coordinates and error, plus mean, RMS, and maximum error. After target 9, pointer and pinch clicks automatically arm when a fingertip is visible. Repeat the run to check consistency |
+| HW-60 | Nine-point calibration accuracy | Set `--projection-width` and `--projection-height` to the projected desktop resolution. Mark a 3×3 reference grid at 10%, 50%, and 90% of the projection width and height. Calibrate, press V, then hold the fingertip at each mark and press Enter after at least 15 samples are ready | Record per-point expected/measured coordinates and error, plus mean, RMS, and maximum error. Pointer movement and pinch clicks remain active from the moment V is pressed through all nine targets. Repeat the run to check consistency |
 
 Pointer stabilization uses a three-sample median, exponential smoothing, and a 4-pixel default desktop dead zone. The pointer is held during pinch engagement/hold. The owner reported HW-55 to HW-59 passed on 2026-12-04. No numeric jitter, FPS, or latency readings were supplied, so this is qualitative hardware verification rather than a benchmark. The preview's FPS is a rolling processing-loop estimate, not end-to-end pointer latency. Fingertip variation is the RMS radial deviation of mapped points and should only be measured while holding the fingertip still. These diagnostics are in-memory only.
 
@@ -43,7 +43,7 @@ Calibration interaction is suspended while new corners are selected because the 
 | ID | Test | Procedure | Expected result |
 |---|---|---|---|
 | HW-66 | Immediate activation with accuracy check | After calibration, press V and move the fingertip before capturing the first target | Pointer movement and pinch clicks are active immediately while the nine-point check remains active; no P or G press is required |
-| HW-67 | Stop and cancel during accuracy check | Press V, then press Space; repeat and press Esc | Space immediately disarms pointer and clicks; Esc cancels the accuracy check and disarms interaction |
+| HW-67 | Stop and cancel during accuracy check | Press V, then press Space; repeat and press Esc | Space immediately disarms pointer and clicks; Esc cancels the accuracy check while leaving pointer movement and pinch clicks armed |
 
 The V key is an explicit user action that simultaneously starts the accuracy check and arms pointer movement and pinch clicks. Desktop control remains live during all nine measurements. Space immediately disarms both. The gesture detector resets on activation and requires a stable finger release before the first pinch can generate a click.
 
