@@ -1,7 +1,5 @@
 """Global keyboard safety controls for the Windows desktop application."""
 
-from __future__ import annotations
-
 import ctypes
 import sys
 from collections.abc import Callable
