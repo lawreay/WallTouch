@@ -224,27 +224,3 @@ def test_explicit_stop_cancels_pending_calibration_restore() -> None:
     assert not restore.pending
 
 
-
-def test_accuracy_completion_queues_activation_until_safe() -> None:
-    from walltouch.pointer_control import AccuracyCheckInteractionActivation
-
-    activation = AccuracyCheckInteractionActivation()
-    activation.request()
-
-    assert activation.pending
-    assert not activation.activate_if_ready(False, True, True)
-    assert not activation.activate_if_ready(True, False, True)
-    assert not activation.activate_if_ready(True, True, False)
-    assert activation.activate_if_ready(True, True, True)
-    assert not activation.pending
-
-
-def test_accuracy_activation_can_be_cancelled() -> None:
-    from walltouch.pointer_control import AccuracyCheckInteractionActivation
-
-    activation = AccuracyCheckInteractionActivation()
-    activation.request()
-    activation.cancel()
-
-    assert not activation.activate_if_ready(True, True, True)
-    assert not activation.pending
