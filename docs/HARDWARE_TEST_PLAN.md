@@ -44,8 +44,9 @@ Calibration interaction is suspended while new corners are selected because the 
 |---|---|---|---|
 | HW-66 | Immediate activation with accuracy check | After calibration, press V and move the fingertip before capturing the first target | Pointer movement and pinch clicks are active immediately while the nine-point check remains active; no P or G press is required |
 | HW-67 | Stop and cancel during accuracy check | Press V, then press Space; repeat and press Esc | Space immediately disarms pointer and clicks; Esc cancels the accuracy check while leaving pointer movement and pinch clicks armed |
+| HW-68 | Global emergency stop without preview focus | Calibrate, arm pointer with P and clicks with G, then focus another ordinary application. Press Ctrl+Alt+Space while WallTouch remains running | Pointer movement and pinch clicks disarm even though the preview is not focused. Repeat while a pinch is held and confirm the mouse button is released. The chord triggers once per press and requires a fresh P/G or V action to re-arm |
 
-The V key is an explicit user action that simultaneously starts the accuracy check and arms pointer movement and pinch clicks. Desktop control remains live during all nine measurements. Space immediately disarms both. The gesture detector resets on activation and requires a stable finger release before the first pinch can generate a click.
+The V key is an explicit user action that simultaneously starts the accuracy check and arms pointer movement and pinch clicks. Desktop control remains live during all nine measurements. Space immediately disarms both. Ctrl+Alt+Space also disarms both even when another ordinary application has focus, provided the WallTouch processing loop is running. The gesture detector resets on activation and requires a stable finger release before the first pinch can generate a click.
 
 ## Phase 5 - Calibration accuracy measurement
 
