@@ -216,3 +216,4 @@ class CalibrationInteractionRestore:
         self._pointer_was_enabled = False
         self._clicks_were_enabled = False
         self._pending = False
+

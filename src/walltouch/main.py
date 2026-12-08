@@ -260,9 +260,7 @@ def run(
             else:
                 status = "C: start calibration | Q or ESC: quit"
 
-            if accuracy_session.active:
-                pointer_status = "POINTER OFF | ACCURACY CHECK"
-            elif (
+            if (
                 pointer_controller is not None
                 and pointer_controller.enabled
                 and mapped_point is None
@@ -388,12 +386,34 @@ def run(
                     )
                 else:
                     disarm_interaction()
-                    accuracy_session.start()
-                    accuracy_samples.clear()
-                    LOGGER.info(
-                        "Accuracy check started. Mark the 3x3 reference grid at "
-                        "10%%, 50%%, and 90%% of the projected surface."
-                    )
+                    if click_controller is not None and click_controller.button_may_be_down:
+                        LOGGER.error(
+                            "Cannot start accuracy check while mouse-button release is pending."
+                        )
+                        continue
+                    try:
+                        if pointer_controller is None:
+                            pointer_backend = WindowsPointer()
+                            pointer_controller = PointerController(
+                                pointer_backend,
+                                smoothing=pointer_smoothing,
+                                dead_zone=pointer_dead_zone,
+                            )
+                            click_controller = MouseClickController(pointer_backend)
+                        pointer_controller.enable()
+                        gesture_detector.reset()
+                        gestures_enabled = True
+                        accuracy_session.start()
+                        accuracy_samples.clear()
+                        LOGGER.warning(
+                            "ACCURACY CHECK STARTED. POINTER MOVEMENT AND PINCH CLICKS "
+                            "ARE NOW ENABLED. Press SPACE to stop both."
+                        )
+                    except PointerError as error:
+                        LOGGER.error(
+                            "Could not activate pointer/clicks for accuracy check: %s", error
+                        )
+                        disarm_interaction()
             elif key == ord("p"):
                 calibration_restore.cancel()
                 if accuracy_session.active:

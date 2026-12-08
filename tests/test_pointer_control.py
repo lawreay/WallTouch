@@ -222,3 +222,5 @@ def test_explicit_stop_cancels_pending_calibration_restore() -> None:
 
     assert restore.restore_if_ready(fingertip_available=True) is None
     assert not restore.pending
+
+
