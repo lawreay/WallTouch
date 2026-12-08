@@ -312,6 +312,8 @@ def run(
                     pointer_status = "CLICKS ARMED | G: disable clicks | SPACE: stop"
             elif not calibration.is_calibrated:
                 pointer_status = "POINTER OFF | calibrate first"
+            elif accuracy_activation.pending and accuracy_session.is_complete:
+                pointer_status = "POINTER OFF | waiting for fingertip to auto-activate"
             elif mapped_point is None:
                 pointer_status = "POINTER OFF | show hand, then press P"
             else:
