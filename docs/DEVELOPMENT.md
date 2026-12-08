@@ -45,11 +45,13 @@ Optional arguments include `--camera-index`, `--width`, `--height`, `--projectio
 4. Press P with a visible fingertip to arm pointer movement.
 5. Press G to separately arm pinch-to-click. Keep the thumb and index finger apart until the preview no longer says "release fingers to re-arm".
 6. Press G again to disarm pinch clicks.
-7. Press Space to disarm pointer movement and pinch clicks immediately.
+7. Press Space while the preview is focused, or press Ctrl+Alt+Space from another ordinary application, to disarm pointer movement and pinch clicks immediately.
 8. If tracking is temporarily lost, movement pauses while the pointer remains armed; movement resumes automatically when the fingertip returns.
 9. Press R to clear calibration and restart corner selection. Complete all four corners and press Enter again before re-enabling the pointer.
-10. Press V after calibration to start the nine-point accuracy check. Keep pointer movement disabled, place your fingertip on each physical 3×3 reference mark, and press Enter to capture it. Esc cancels the check.
+10. Press V after calibration to start the nine-point accuracy check. This also arms pointer movement and pinch clicks for the duration of the check. Place your fingertip on each physical 3×3 reference mark and press Enter to capture it. Space or Ctrl+Alt+Space disarms desktop input; Esc cancels only the check.
 11. Press Q to quit. Esc cancels an in-progress calibration or accuracy check, or quits when neither is active.
+
+The global Ctrl+Alt+Space emergency chord is polled through the Windows asynchronous key-state API and does not require the preview to have focus. It is serviced by the main application loop, so it cannot respond while the loop is blocked, the process is suspended, or Windows is showing a secure desktop. If the global chord cannot be initialized, WallTouch logs a warning and the focused-preview Space control remains available.
 
 Calibration is not persisted between application runs. Pointer movement maps to the Windows primary display. Pinch clicks are separately gated by G and generate one left click after a stable pinch. The detector requires a stable finger release after activation or tracking loss. No keystrokes are generated.
 
