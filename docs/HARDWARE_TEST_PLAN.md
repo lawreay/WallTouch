@@ -26,6 +26,18 @@ Automated tests cannot prove camera visibility, projection geometry, or real-roo
 
 Pointer stabilization uses a three-sample median, exponential smoothing, and a 4-pixel default desktop dead zone. The pointer is held during pinch engagement/hold. The owner reported HW-55 to HW-59 passed on 2026-12-04. No numeric jitter, FPS, or latency readings were supplied, so this is qualitative hardware verification rather than a benchmark. The preview's FPS is a rolling processing-loop estimate, not end-to-end pointer latency. Fingertip variation is the RMS radial deviation of mapped points and should only be measured while holding the fingertip still. These diagnostics are in-memory only.
 
+## Calibration interaction regression
+
+| ID | Test | Procedure | Expected result |
+|---|---|---|---|
+| HW-61 | Restore pointer after recalibration | Arm pointer with P, move the cursor, press C, select four corners, and press Enter | Pointer remains stopped during calibration, then resumes automatically when a fingertip is visible |
+| HW-62 | Restore pinch-click intent | With pointer active, arm clicks with G, then repeat HW-61 | Pointer resumes; clicks are re-armed but require a stable finger release before another click |
+| HW-63 | Explicit stop overrides restoration | Start recalibration while pointer/clicks are armed, press Space during calibration, then finish calibration | Pointer and clicks remain disarmed |
+| HW-64 | Cancel calibration | Start recalibration while interaction is armed, press Esc, then move the hand | No automatic pointer or click restoration |
+| HW-65 | No accidental activation | Start calibration while pointer is disarmed, complete it, and show a hand | Pointer remains disarmed until P is pressed |
+
+Calibration interaction is suspended while new corners are selected because the previous coordinate transform is no longer valid. After successful completion, WallTouch restores only the interaction state that was active before recalibration. If the fingertip is not visible at completion, restoration waits until tracking returns. Space, P, V, or cancelling calibration clears the pending restoration. Pinch-click restoration resets the gesture detector and requires a stable release before a new click.
+
 ## Phase 5 - Calibration accuracy measurement
 
 The V key starts a nine-point measurement after calibration. Use a ruler and removable tape to mark the projected rectangle at 10%, 50%, and 90% of its width and height. Capture targets in row-major order (top-left to bottom-right). Keep pointer movement disarmed. At each mark, follow the yellow crosshair shown on the camera preview and hold the index fingertip on its centre until the preview shows at least 15 samples, then press Enter. The crosshair advances after each capture. Each capture uses the coordinate-wise median of up to 30 recent raw mapped points. The application logs expected and measured projection coordinates, Euclidean error in pixels, and sample spread. The completed run reports mean, RMS, and maximum error. Press Esc to cancel.

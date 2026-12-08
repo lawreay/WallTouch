@@ -172,3 +172,47 @@ class MouseClickController:
     def button_may_be_down(self) -> bool:
         """Whether a release should still be attempted."""
         return self._button_may_be_down
+
+
+class CalibrationInteractionRestore:
+    """Restore previously armed pointer/click intent after successful recalibration."""
+
+    def __init__(self) -> None:
+        self._captured = False
+        self._pointer_was_enabled = False
+        self._clicks_were_enabled = False
+        self._pending = False
+
+    @property
+    def pending(self) -> bool:
+        """Whether a completed calibration is waiting for a visible fingertip."""
+        return self._pending
+
+    def capture(self, pointer_enabled: bool, clicks_enabled: bool) -> None:
+        """Remember interaction intent once when a calibration sequence begins."""
+        if self._captured:
+            return
+        self._captured = True
+        self._pointer_was_enabled = pointer_enabled
+        self._clicks_were_enabled = pointer_enabled and clicks_enabled
+
+    def calibration_completed(self) -> None:
+        """Queue restoration only when pointer movement was armed beforehand."""
+        self._pending = self._captured and self._pointer_was_enabled
+        if not self._pending:
+            self.cancel()
+
+    def restore_if_ready(self, fingertip_available: bool) -> bool | None:
+        """Return the prior click-arming state when a safe restore can occur."""
+        if not self._pending or not fingertip_available:
+            return None
+        clicks_were_enabled = self._clicks_were_enabled
+        self.cancel()
+        return clicks_were_enabled
+
+    def cancel(self) -> None:
+        """Discard remembered intent after an explicit stop or workflow change."""
+        self._captured = False
+        self._pointer_was_enabled = False
+        self._clicks_were_enabled = False
+        self._pending = False

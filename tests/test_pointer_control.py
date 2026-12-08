@@ -164,3 +164,61 @@ def test_tracking_loss_clears_median_history() -> None:
 
     assert controller.update((700, 500), (800, 600)) == (700, 500)
 
+
+
+
+def test_calibration_restore_preserves_pointer_and_click_arming() -> None:
+    from walltouch.pointer_control import CalibrationInteractionRestore
+
+    restore = CalibrationInteractionRestore()
+    restore.capture(pointer_enabled=True, clicks_enabled=True)
+    restore.calibration_completed()
+
+    assert restore.pending
+    assert restore.restore_if_ready(fingertip_available=False) is None
+    assert restore.restore_if_ready(fingertip_available=True) is True
+    assert not restore.pending
+
+
+def test_calibration_restore_preserves_pointer_without_arming_clicks() -> None:
+    from walltouch.pointer_control import CalibrationInteractionRestore
+
+    restore = CalibrationInteractionRestore()
+    restore.capture(pointer_enabled=True, clicks_enabled=False)
+    restore.calibration_completed()
+
+    assert restore.restore_if_ready(fingertip_available=True) is False
+
+
+def test_calibration_does_not_enable_pointer_that_was_not_armed() -> None:
+    from walltouch.pointer_control import CalibrationInteractionRestore
+
+    restore = CalibrationInteractionRestore()
+    restore.capture(pointer_enabled=False, clicks_enabled=False)
+    restore.calibration_completed()
+
+    assert restore.restore_if_ready(fingertip_available=True) is None
+    assert not restore.pending
+
+
+def test_restarting_calibration_does_not_overwrite_original_interaction_state() -> None:
+    from walltouch.pointer_control import CalibrationInteractionRestore
+
+    restore = CalibrationInteractionRestore()
+    restore.capture(pointer_enabled=True, clicks_enabled=True)
+    restore.capture(pointer_enabled=False, clicks_enabled=False)
+    restore.calibration_completed()
+
+    assert restore.restore_if_ready(fingertip_available=True) is True
+
+
+def test_explicit_stop_cancels_pending_calibration_restore() -> None:
+    from walltouch.pointer_control import CalibrationInteractionRestore
+
+    restore = CalibrationInteractionRestore()
+    restore.capture(pointer_enabled=True, clicks_enabled=True)
+    restore.calibration_completed()
+    restore.cancel()
+
+    assert restore.restore_if_ready(fingertip_available=True) is None
+    assert not restore.pending

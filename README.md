@@ -66,7 +66,7 @@ python -m walltouch.main
 - **P:** arm pointer movement after calibration, with a visible fingertip.
 - **G:** arm or disarm pinch-to-click after pointer movement is enabled.
 - **Space:** disarm pointer movement and pinch clicks immediately.
-- **R:** clear calibration and restart corner selection.
+- **R:** clear calibration and restart corner selection. If pointer movement or pinch clicks were armed before recalibration, they are restored after successful calibration when a fingertip is visible. Interaction remains stopped while corners are being selected; pinch clicks require a fresh stable finger release before another click.
 - **V:** start a nine-point calibration accuracy check after calibration. Follow the yellow on-preview crosshair through nine targets at 10%, 50%, and 90% of the projected surface; hold the fingertip on each marker until 15 samples are ready, then press Enter. Esc cancels.
 - **Q / Esc:** quit (Esc also cancels an active calibration or accuracy check).
 
