@@ -67,14 +67,14 @@ python -m walltouch.main
 - **G:** arm or disarm pinch-to-click after pointer movement is enabled.
 - **Space:** disarm pointer movement and pinch clicks immediately.
 - **R:** clear calibration and restart corner selection. If pointer movement or pinch clicks were armed before recalibration, they are restored after successful calibration when a fingertip is visible. Interaction remains stopped while corners are being selected; pinch clicks require a fresh stable finger release before another click.
-- **V:** start a nine-point calibration accuracy check after calibration. Follow the yellow on-preview crosshair through nine targets at 10%, 50%, and 90% of the projected surface; hold the fingertip on each marker until 15 samples are ready, then press Enter. Esc cancels.
+- **V:** start a nine-point calibration accuracy check after calibration. Follow the yellow on-preview crosshair through nine targets at 10%, 50%, and 90% of the projected surface; hold the fingertip on each marker until 15 samples are ready, then press Enter. After the ninth target, pointer movement and pinch clicks automatically arm when a fingertip is visible. Esc cancels without activation.
 - **Q / Esc:** quit (Esc also cancels an active calibration or accuracy check).
 
 During temporary tracking loss, pointer movement pauses while the pointer remains armed. Movement resumes automatically when the fingertip is detected again. Pinch clicks are separately opt-in with G and require a stable finger release after activation or tracking loss before a new pinch can click.
 
 ## Privacy and safety
 
-Camera frames are processed locally by WallTouch and are not recorded or uploaded by the application. MediaPipe SDK metrics are a separate third-party consideration documented in [Development](docs/DEVELOPMENT.md). Pointer movement and pinch clicks are separately opt-in. Clicks are generated only after G is enabled while the pointer is armed.
+Camera frames are processed locally by WallTouch and are not recorded or uploaded by the application. MediaPipe SDK metrics are a separate third-party consideration documented in [Development](docs/DEVELOPMENT.md). Pointer movement and pinch clicks are opt-in through P and G, or are automatically armed after the user completes the nine-point accuracy check with V. The accuracy workflow keeps desktop input disabled until all targets are captured.
 
 ## Documentation
 
