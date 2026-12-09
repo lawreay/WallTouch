@@ -17,6 +17,7 @@ from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
 from walltouch.camera import Camera, CameraError
 from walltouch.emergency_gesture import OpenPalmEmergencyStop
 from walltouch.gestures import PinchClickDetector
+from walltouch.hotkeys import GlobalEmergencyStop
 from walltouch.performance import PerformanceMonitor
 from walltouch.pointer import PointerError, WindowsPointer
 from walltouch.pointer_control import (
@@ -52,7 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
             "Press C to calibrate, V to check accuracy, P to move, G to click, "
-            "SPACE or hold an open palm to stop, Q to quit."
+            "SPACE, CTRL+SHIFT+F12, or an open palm to stop, Q to quit."
         )
     )
     parser.add_argument(
@@ -113,6 +114,13 @@ def run(
     accuracy_samples: deque[tuple[float, float]] = deque(maxlen=30)
     calibration_restore = CalibrationInteractionRestore()
     emergency_gesture = OpenPalmEmergencyStop()
+    try:
+        emergency_stop = GlobalEmergencyStop()
+    except OSError as error:
+        emergency_stop = None
+        LOGGER.warning("Global emergency-stop shortcut unavailable: %s", error)
+    else:
+        LOGGER.info("Global emergency stop enabled: Ctrl+Shift+F12.")
 
     def disarm_interaction() -> None:
         """Stop pointer and gesture input, retrying any pending button release."""
