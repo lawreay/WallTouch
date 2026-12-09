@@ -70,6 +70,7 @@ The current default normalized thresholds are 0.35 to engage and 0.55 to release
 - Pinch clicks require a separate G activation and are off by default.
 - The state machine is updated only while pointer movement and gesture input are armed.
 - Tracking loss or disarm cancels the current gesture and requires a stable release before accepting another pinch.
+- The open-palm emergency stop is independent of pointer/click activation and runs while the camera loop is processing frames. It requires five consecutive open-palm detections followed by a one-second hold. Tracking loss cancels the hold; after triggering, a stable closed-hand detection is required before another gesture can trigger. Space remains the keyboard fallback.
 - The Windows adapter uses the Windows `SendInput` API for left-button down/up operations and checks that Windows accepted exactly one input event. The click controller attempts release in a finally path and retains pending-release state when release fails.
 - Automated tests use a fake mouse backend; they do not prove physical click reliability.
 - The application retries any pending release on tracking loss, Space, calibration restart, backend failure, and shutdown.

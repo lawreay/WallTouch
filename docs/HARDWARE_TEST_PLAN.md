@@ -26,6 +26,17 @@ Automated tests cannot prove camera visibility, projection geometry, or real-roo
 
 Pointer stabilization uses a three-sample median, exponential smoothing, and a 4-pixel default desktop dead zone. The pointer is held during pinch engagement/hold. The owner reported HW-55 to HW-59 passed on 2026-12-04. No numeric jitter, FPS, or latency readings were supplied, so this is qualitative hardware verification rather than a benchmark. The preview's FPS is a rolling processing-loop estimate, not end-to-end pointer latency. Fingertip variation is the RMS radial deviation of mapped points and should only be measured while holding the fingertip still. These diagnostics are in-memory only.
 
+## Gesture emergency stop
+
+| ID | Test | Procedure | Expected result |
+|---|---|---|---|
+| HW-69 | Open-palm emergency stop | Calibrate, arm pointer with P and clicks with G, then hold an open five-finger palm steadily in camera view for about one second | Pointer and clicks disarm; any held mouse button is released; accuracy check is cancelled if active |
+| HW-70 | Gesture stop is one-shot | Keep the open palm visible after HW-69 | No repeated stop events occur |
+| HW-71 | Gesture stop re-arm | After HW-69, close the hand and hold it closed for several frames, then show an open palm again | A new one-second open-palm hold triggers the stop again |
+| HW-72 | Tracking loss during gesture | Begin holding an open palm, then move the hand out of view before one second | No emergency stop is triggered; pointer state is unchanged |
+
+The open-palm stop is processed by the camera loop, so it cannot operate if the camera/tracker fails or the application loop is blocked. Space and the global keyboard stop remain independent fallback controls. Validate false positives and missed detections under the room's actual lighting and camera placement before relying on the gesture.
+
 ## Calibration interaction regression
 
 | ID | Test | Procedure | Expected result |
