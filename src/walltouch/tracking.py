@@ -99,14 +99,14 @@ def _is_open_palm(landmarks: list[object], hand_scale: float) -> bool:
 
     def distance(first: object, second: object) -> float:
         return hypot(
-            float(getattr(first, "x")) - float(getattr(second, "x")),
-            float(getattr(first, "y")) - float(getattr(second, "y")),
+            float(first.x) - float(second.x),
+            float(first.y) - float(second.y),
         )
 
     fingers_extended = all(
         distance(wrist, landmarks[tip_index])
         > distance(wrist, landmarks[pip_index]) * 1.15
-        for tip_index, pip_index in zip(FINGER_TIP_INDICES, FINGER_PIP_INDICES)
+        for tip_index, pip_index in zip(FINGER_TIP_INDICES, FINGER_PIP_INDICES, strict=True)
     )
     thumb_extended = (
         distance(landmarks[THUMB_TIP], landmarks[INDEX_FINGER_MCP]) > hand_scale * 0.35
