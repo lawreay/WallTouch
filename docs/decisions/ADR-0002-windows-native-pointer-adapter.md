@@ -11,7 +11,7 @@ WallTouch's first supported desktop target is Windows 10/11. Phase 3 needs absol
 
 Use the Windows `user32` APIs through Python's standard-library `ctypes` module. Keep this platform-specific adapter in `pointer.py` and keep coordinate mapping, smoothing, dead-zone handling, and safety state in the platform-independent `pointer_control.py` module.
 
-Pointer movement is disabled at startup. The user must complete calibration and press P in the focused preview window to enable it. Space stops movement. Tracking loss, calibration restart, backend failure, and application shutdown disarm the controller. Phase 3 targets the Windows primary display only.
+Pointer movement is disabled at startup. The user must complete calibration and press P in the preview window to enable it. Space stops movement while the preview is focused. Ctrl+Shift+F12 is a global, edge-triggered emergency stop polled through `GetAsyncKeyState`; it disarms pointer movement and pinch clicks and uses the existing mouse-release path even when another ordinary application has focus. Tracking loss, calibration restart, backend failure, either stop control, and application shutdown disarm the controller. The global chord cannot respond while the application loop is blocked, the process is suspended, or Windows is showing a secure desktop. Phase 3 targets the Windows primary display only.
 
 ## Consequences
 
@@ -23,7 +23,7 @@ Pointer movement is disabled at startup. The user must complete calibration and 
 ### Trade-offs
 - Pointer movement is Windows-only.
 - Secondary-monitor selection is not supported in this phase.
-- The preview window must retain keyboard focus for P and Space controls.
+- Ordinary workflow keys, including P and Space, require preview focus. The emergency chord is Windows-only and depends on the application loop continuing to run.
 
 ## Revisit when
 
