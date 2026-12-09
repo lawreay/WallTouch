@@ -402,12 +402,12 @@ def run(
                             click_controller = MouseClickController(pointer_backend)
                         pointer_controller.enable()
                         gesture_detector.reset()
-                        gestures_enabled = True
+                        gestures_enabled = False
                         accuracy_session.start()
                         accuracy_samples.clear()
-                        LOGGER.warning(
-                            "ACCURACY CHECK STARTED. POINTER MOVEMENT AND PINCH CLICKS "
-                            "ARE NOW ENABLED. Press SPACE to stop both."
+                        LOGGER.info(
+                            "ACCURACY CHECK STARTED. POINTER MOVEMENT IS ENABLED; "
+                            "PINCH CLICKS REMAIN DISABLED. Press SPACE to stop the pointer."
                         )
                     except PointerError as error:
                         LOGGER.error(
