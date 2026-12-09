@@ -2,7 +2,7 @@
 
 import ctypes
 import sys
-from collections.abc import Callable
+import typing
 
 
 VK_CONTROL = 0x11
@@ -14,7 +14,7 @@ KEY_DOWN_MASK = 0x8000
 class GlobalEmergencyStop:
     """Detect a rising edge of Ctrl+Shift+F12 regardless of foreground window."""
 
-    def __init__(self, key_state: Callable[[int], int] | None = None) -> None:
+    def __init__(self, key_state: typing.Callable[[int], int] | None = None) -> None:
         if key_state is None:
             if sys.platform != "win32":
                 raise OSError("Global emergency stop is supported on Windows only.")
