@@ -15,6 +15,7 @@ from walltouch.calibration import unmap_point
 from walltouch.calibration_accuracy import CalibrationAccuracySession
 from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
 from walltouch.camera import Camera, CameraError
+from walltouch.emergency_gesture import OpenPalmEmergencyStop
 from walltouch.gestures import PinchClickDetector
 from walltouch.performance import PerformanceMonitor
 from walltouch.pointer import PointerError, WindowsPointer
@@ -51,7 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
             "Press C to calibrate, V to check accuracy, P to move, G to click, "
-            "SPACE to stop, Q to quit."
+            "SPACE or hold an open palm to stop, Q to quit."
         )
     )
     parser.add_argument(
@@ -111,6 +112,7 @@ def run(
     accuracy_session = CalibrationAccuracySession(output_size=projection_size)
     accuracy_samples: deque[tuple[float, float]] = deque(maxlen=30)
     calibration_restore = CalibrationInteractionRestore()
+    emergency_gesture = OpenPalmEmergencyStop()
 
     def disarm_interaction() -> None:
         """Stop pointer and gesture input, retrying any pending button release."""
@@ -154,6 +156,19 @@ def run(
             fingertip = hand.index_tip if hand is not None else None
 
             current_time = time.perf_counter()
+            if emergency_gesture.update(
+                hand.is_open_palm if hand is not None else None,
+                current_time,
+            ):
+                calibration_restore.cancel()
+                accuracy_session.cancel()
+                accuracy_samples.clear()
+                disarm_interaction()
+                LOGGER.warning(
+                    "OPEN-PALM EMERGENCY STOP: pointer and pinch clicks disabled. "
+                    "Press P to re-arm pointer movement."
+                )
+
             mapped_point = None
             if calibration.is_calibrated and fingertip is not None:
                 camera_point = (fingertip.x * (frame_width - 1), fingertip.y * (frame_height - 1))
