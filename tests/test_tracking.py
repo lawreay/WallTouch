@@ -3,11 +3,11 @@
 from types import SimpleNamespace
 
 from walltouch.tracking import (
-    INDEX_FINGER_TIP,
     INDEX_FINGER_MCP,
+    INDEX_FINGER_TIP,
     MIDDLE_FINGER_MCP,
-    THUMB_TIP,
     THUMB_IP,
+    THUMB_TIP,
     WRIST,
     extract_hand_observation,
     extract_index_fingertip,
@@ -63,7 +63,6 @@ def test_returns_none_when_hand_scale_is_degenerate() -> None:
 
     assert extract_hand_observation(result) is None
     assert extract_index_fingertip(result) is not None
-
 
 
 def test_detects_extended_five_finger_open_palm() -> None:
