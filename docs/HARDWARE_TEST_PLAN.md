@@ -37,6 +37,16 @@ Pointer stabilization uses a three-sample median, exponential smoothing, and a 4
 
 The open-palm stop is processed by the camera loop, so it cannot operate if the camera/tracker fails or the application loop is blocked. Space and the global keyboard stop remain independent fallback controls. Validate false positives and missed detections under the room's actual lighting and camera placement before relying on the gesture.
 
+## Global keyboard emergency stop
+
+| ID | Test | Procedure | Expected result |
+|---|---|---|---|
+| HW-73 | Stop without preview focus | Calibrate, arm pointer with P and clicks with G, focus another ordinary application, then press Ctrl+Shift+F12 | Pointer movement and pinch clicks disarm while WallTouch remains running in the background |
+| HW-74 | Release held mouse button | Arm pointer and clicks, hold a pinch so the mouse button may be down, then press Ctrl+Shift+F12 from another application | WallTouch attempts immediate mouse-button release and remains disarmed |
+| HW-75 | One trigger per key press | Press and hold Ctrl+Shift+F12, then release all keys and press the chord again | One stop event per press; a fresh P/G or V action is required to re-arm |
+
+The global chord is polled by the WallTouch processing loop. It does not require preview focus, but cannot respond while the loop is blocked, the process is suspended, or Windows is showing a secure desktop. Space remains the focused-preview fallback.
+
 ## Calibration interaction regression
 
 | ID | Test | Procedure | Expected result |
