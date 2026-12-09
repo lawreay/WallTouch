@@ -155,6 +155,16 @@ def run(
         cv2.setMouseCallback(WINDOW_NAME, on_mouse)
 
         while True:
+            if emergency_stop is not None and emergency_stop.poll():
+                calibration_restore.cancel()
+                accuracy_session.cancel()
+                accuracy_samples.clear()
+                disarm_interaction()
+                LOGGER.warning(
+                    "GLOBAL EMERGENCY STOP: pointer and pinch clicks disabled. "
+                    "Press P to re-arm pointer movement."
+                )
+
             frame = cv2.flip(camera.read(), 1)
             frame_height, frame_width = frame.shape[:2]
             frame_dimensions[:] = [frame_width, frame_height]
