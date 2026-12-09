@@ -14,6 +14,11 @@ THUMB_TIP = 4
 INDEX_FINGER_TIP = 8
 WRIST = 0
 MIDDLE_FINGER_MCP = 9
+THUMB_IP = 3
+INDEX_FINGER_MCP = 5
+FINGER_TIP_INDICES = (8, 12, 16, 20)
+FINGER_PIP_INDICES = (6, 10, 14, 18)
+PINKY_TIP = 20
 MIN_HAND_SCALE = 1e-6
 
 
@@ -34,6 +39,7 @@ class HandObservation:
     index_tip: FingerPoint
     hand_scale: float
     normalized_pinch_distance: float
+    is_open_palm: bool = False
 
 
 def extract_index_fingertip(result: object) -> FingerPoint | None:
@@ -57,7 +63,7 @@ def extract_hand_observation(result: object) -> HandObservation | None:
         return None
 
     landmarks = hands[0]
-    required_index = max(THUMB_TIP, INDEX_FINGER_TIP, WRIST, MIDDLE_FINGER_MCP)
+    required_index = max(THUMB_TIP, INDEX_FINGER_TIP, WRIST, MIDDLE_FINGER_MCP, PINKY_TIP)
     if len(landmarks) <= required_index:
         return None
 
@@ -83,7 +89,31 @@ def extract_hand_observation(result: object) -> HandObservation | None:
         index_tip=FingerPoint(float(index.x), float(index.y), float(index.z)),
         hand_scale=hand_scale,
         normalized_pinch_distance=normalized_distance,
+        is_open_palm=_is_open_palm(landmarks, hand_scale),
     )
+
+
+def _is_open_palm(landmarks: list[object], hand_scale: float) -> bool:
+    """Recognize an extended five-finger palm using hand-relative landmark distances."""
+    wrist = landmarks[WRIST]
+
+    def distance(first: object, second: object) -> float:
+        return hypot(
+            float(getattr(first, "x")) - float(getattr(second, "x")),
+            float(getattr(first, "y")) - float(getattr(second, "y")),
+        )
+
+    fingers_extended = all(
+        distance(wrist, landmarks[tip_index])
+        > distance(wrist, landmarks[pip_index]) * 1.15
+        for tip_index, pip_index in zip(FINGER_TIP_INDICES, FINGER_PIP_INDICES)
+    )
+    thumb_extended = (
+        distance(landmarks[THUMB_TIP], landmarks[INDEX_FINGER_MCP]) > hand_scale * 0.35
+        and distance(wrist, landmarks[THUMB_TIP])
+        > distance(wrist, landmarks[THUMB_IP]) * 1.05
+    )
+    return fingers_extended and thumb_extended
 
 
 class HandTracker:
