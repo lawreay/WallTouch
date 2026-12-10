@@ -47,6 +47,16 @@ The open-palm stop is processed by the camera loop, so it cannot operate if the 
 
 The global chord is polled by the WallTouch processing loop. It does not require preview focus, but cannot respond while the loop is blocked, the process is suspended, or Windows is showing a secure desktop. Space remains the focused-preview fallback.
 
+## Palm-brake toggle
+
+| ID | Test | Procedure | Expected result |
+|---|---|---|---|
+| HW-76 | Disable palm brake | Start WallTouch, confirm the preview reports PALM BRAKE: ON, press H, then hold an open palm for more than one second | Preview reports OFF; open-palm detection does not stop pointer or clicks |
+| HW-77 | Re-enable palm brake | Press H to turn the brake ON, then close the hand and show a fresh open palm for one second | Preview reports ON; the fresh open-palm hold disarms pointer and clicks |
+| HW-78 | Re-enable while palm is held | Turn the brake OFF, hold an open palm, then press H without closing the hand | Brake reports ON but does not trigger; close the hand until release is accepted, then show a fresh open palm for one second to trigger |
+
+The H toggle affects only the open-palm gesture. Space and Ctrl+Shift+F12 remain available regardless of the palm-brake setting. The default state is ON.
+
 ## Calibration interaction regression
 
 | ID | Test | Procedure | Expected result |
