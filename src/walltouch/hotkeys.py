@@ -1,8 +1,8 @@
 """Global keyboard safety controls for the Windows desktop application."""
 
-from collections.abc import Callable
 import ctypes
 import sys
+from collections.abc import Callable
 
 
 VK_CONTROL = 0x11
