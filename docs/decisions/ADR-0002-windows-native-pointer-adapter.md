@@ -23,7 +23,7 @@ Pointer movement is disabled at startup. The user must complete calibration and 
 ### Trade-offs
 - Pointer movement is Windows-only.
 - Secondary-monitor selection is not supported in this phase.
-- The preview window must retain keyboard focus for P and Space controls.
+- Ordinary workflow keys, including P and Space, require preview focus. The emergency chord is Windows-only and depends on the application loop continuing to run.
 
 ## Revisit when
 

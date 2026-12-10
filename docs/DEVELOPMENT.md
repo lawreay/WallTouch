@@ -45,11 +45,13 @@ Optional arguments include `--camera-index`, `--width`, `--height`, `--projectio
 4. Press P with a visible fingertip to arm pointer movement.
 5. Press G to separately arm pinch-to-click. Keep the thumb and index finger apart until the preview no longer says "release fingers to re-arm".
 6. Press G again to disarm pinch clicks.
-7. Press Space to disarm pointer movement and pinch clicks immediately.
+7. Press Space while the preview is focused, hold an open palm steadily for about one second, or press Ctrl+Shift+F12 from another ordinary application to disarm pointer movement and pinch clicks immediately.
 8. If tracking is temporarily lost, movement pauses while the pointer remains armed; movement resumes automatically when the fingertip returns.
 9. Press R to clear calibration and restart corner selection. Complete all four corners and press Enter again before re-enabling the pointer.
 10. Press V after calibration to start the nine-point accuracy check. Pointer movement activates automatically and remains active while you place your fingertip on each physical 3×3 reference mark. Pinch clicks stay disabled during the check. Press Enter to capture each target; Space stops pointer movement; Esc cancels the check while leaving pointer movement active.
 11. Press Q to quit. Esc cancels an in-progress calibration or accuracy check, or quits when neither is active.
+
+The global Ctrl+Shift+F12 emergency stop is Windows-only, works without preview focus, and is polled by the application loop. It cannot respond while that loop is blocked, the process is suspended, or Windows is showing a secure desktop. If the Windows keyboard API cannot initialize, WallTouch logs a warning and the focused-preview Space control remains available. The open-palm stop requires a stable five-finger detection followed by a one-second hold; tracking loss cancels the hold, and a stable closed-hand release is required before it can trigger again.
 
 Calibration is not persisted between application runs. Pointer movement maps to the Windows primary display. Pinch clicks are separately gated by G and generate one left click after a stable pinch. The detector requires a stable finger release after activation or tracking loss. No keystrokes are generated.
 
