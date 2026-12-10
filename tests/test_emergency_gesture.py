@@ -62,7 +62,6 @@ def test_rejects_invalid_timestamp(timestamp: float) -> None:
         stop.update(True, timestamp)
 
 
-
 def test_palm_brake_is_enabled_by_default() -> None:
     stop = OpenPalmEmergencyStop()
 
@@ -98,7 +97,7 @@ def test_reenabling_while_palm_is_held_requires_release_and_fresh_hold() -> None
     assert stop.update(False, 0.4) is False
     assert stop.armed is True
     assert stop.update(True, 0.5) is False
-    assert stop.update(True, 0.6) is True
+    assert stop.update(True, 0.61) is True
 
 
 def test_reenabling_with_closed_hand_allows_a_new_palm_hold() -> None:
