@@ -53,7 +53,8 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
             "Press C to calibrate, V to check accuracy, P to move, G to click, "
-            "SPACE, CTRL+SHIFT+F12, or an enabled open-palm brake to stop. Press H to toggle the palm brake. Q to quit."
+            "SPACE, CTRL+SHIFT+F12, or an enabled open-palm brake to stop. "
+            "Press H to toggle the palm brake. Q to quit."
         )
     )
     parser.add_argument(
@@ -319,7 +320,8 @@ def run(
             else:
                 pointer_status = "POINTER OFF | P: enable"
             pointer_status = (
-                f"{pointer_status} | PALM BRAKE: {'ON' if emergency_gesture.enabled else 'OFF'}"
+                f"{pointer_status} | PALM BRAKE: "
+                f"{'ON' if emergency_gesture.enabled else 'OFF'}"
                 " | H TO TOGGLE"
             )
             preview = draw_preview(
