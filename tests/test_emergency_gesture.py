@@ -60,3 +60,52 @@ def test_rejects_invalid_timestamp(timestamp: float) -> None:
     stop = OpenPalmEmergencyStop()
     with pytest.raises(ValueError, match="Timestamp"):
         stop.update(True, timestamp)
+
+
+
+def test_palm_brake_is_enabled_by_default() -> None:
+    stop = OpenPalmEmergencyStop()
+
+    assert stop.enabled is True
+    assert stop.armed is True
+
+
+def test_disabled_palm_brake_ignores_open_palm() -> None:
+    stop = OpenPalmEmergencyStop(hold_seconds=0.1, confirmation_frames=1)
+    stop.set_enabled(False)
+
+    assert stop.enabled is False
+    assert stop.update(True, 0.0) is False
+    assert stop.update(True, 0.2) is False
+    assert stop.armed is False
+
+
+def test_reenabling_while_palm_is_held_requires_release_and_fresh_hold() -> None:
+    stop = OpenPalmEmergencyStop(
+        hold_seconds=0.1,
+        confirmation_frames=1,
+        release_frames=2,
+    )
+    stop.set_enabled(False)
+    stop.set_enabled(True, current_open_palm=True)
+
+    assert stop.enabled is True
+    assert stop.armed is False
+    assert stop.update(True, 0.0) is False
+    assert stop.update(True, 0.2) is False
+    assert stop.update(False, 0.3) is False
+    assert stop.armed is False
+    assert stop.update(False, 0.4) is False
+    assert stop.armed is True
+    assert stop.update(True, 0.5) is False
+    assert stop.update(True, 0.6) is True
+
+
+def test_reenabling_with_closed_hand_allows_a_new_palm_hold() -> None:
+    stop = OpenPalmEmergencyStop(hold_seconds=0.1, confirmation_frames=1)
+    stop.set_enabled(False)
+    stop.set_enabled(True, current_open_palm=False)
+
+    assert stop.armed is True
+    assert stop.update(True, 0.0) is False
+    assert stop.update(True, 0.1) is True
