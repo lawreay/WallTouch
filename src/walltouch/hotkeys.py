@@ -2,9 +2,7 @@
 
 import ctypes
 import sys
-
 from collections.abc import Callable
-
 
 VK_CONTROL = 0x11
 VK_SHIFT = 0x10
