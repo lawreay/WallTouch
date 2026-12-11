@@ -53,7 +53,8 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
             "Press C to calibrate, V to check accuracy, P to move, G to click, "
-            "SPACE, CTRL+SHIFT+F12, or an open palm to stop, Q to quit."
+            "SPACE, CTRL+SHIFT+F12, or an enabled open-palm brake to stop. "
+            "Press H to toggle the palm brake. Q to quit."
         )
     )
     parser.add_argument(
@@ -318,6 +319,11 @@ def run(
                 pointer_status = "POINTER OFF | show hand, then press P"
             else:
                 pointer_status = "POINTER OFF | P: enable"
+            pointer_status = (
+                f"{pointer_status} | PALM BRAKE: "
+                f"{'ON' if emergency_gesture.enabled else 'OFF'}"
+                " | H TO TOGGLE"
+            )
             preview = draw_preview(
                 frame,
                 fingertip,
@@ -336,7 +342,18 @@ def run(
             if ord("A") <= key <= ord("Z"):
                 key = ord(chr(key).lower())
 
-            if key == ord("c"):
+            if key == ord("h"):
+                next_enabled = not emergency_gesture.enabled
+                current_palm = hand.is_open_palm if hand is not None else None
+                emergency_gesture.set_enabled(next_enabled, current_palm)
+                LOGGER.warning(
+                    "PALM BRAKE %s. %s",
+                    "ENABLED" if next_enabled else "DISABLED",
+                    "Close and reopen the hand before it can trigger."
+                    if next_enabled and current_palm is True
+                    else "Keyboard and Space emergency stops remain active.",
+                )
+            elif key == ord("c"):
                 if not calibration.collecting:
                     calibration_restore.capture(
                         pointer_enabled=(
