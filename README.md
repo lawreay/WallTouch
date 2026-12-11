@@ -14,6 +14,8 @@ The application opens a webcam, tracks the index fingertip, calibrates the proje
 
 The owner has verified calibration, calibration restart, pointer activation, and automatic pointer recovery. On 2026-12-04, the owner reported that hardware checks HW-55 to HW-59 passed: idle stability, spike rejection, pinch cursor hold, post-pinch recovery, and lighting stress. These are qualitative checks; no numeric jitter or latency measurements were supplied. The pointer path cannot compensate for poor lighting that causes unstable or missing hand landmarks. The preview reports rolling FPS and mapped fingertip variation. The nine-point calibration accuracy check is implemented; its physical measurements and quantitative end-to-end latency remain outstanding.
 
+The owner physically verified the emergency-stop controls on 2026-12-11, including the global keyboard stop, palm-brake toggle, Space stop, and pointer recovery. See [hardware verification record](docs/HARDWARE_VERIFICATION_2026-12-11.md).
+
 Phase 4 now includes a unit-tested pinch state machine and live left-click integration. Pointer movement is armed with P; pinch clicks require the separate G activation. Each stable pinch generates one left click, with a guaranteed release attempt. The owner confirmed that basic pinch-to-click works on the Windows setup. The full HW-40 to HW-48 regression checklist and threshold characterization remain outstanding. Drag is deferred until the complete reliability checks pass.
 
 ## Technology
@@ -65,16 +67,20 @@ python -m walltouch.main
 - **Enter:** complete calibration.
 - **P:** arm pointer movement after calibration, with a visible fingertip.
 - **G:** arm or disarm pinch-to-click after pointer movement is enabled.
+- **H:** toggle the open-palm brake (enabled by default). Hold a stable open palm for about one second to disarm pointer movement and pinch clicks.
 - **Space:** disarm pointer movement and pinch clicks immediately.
+- **Ctrl + Shift + F12:** global Windows emergency stop, including when another application has focus.
 - **R:** clear calibration and restart corner selection. If pointer movement or pinch clicks were armed before recalibration, they are restored after successful calibration when a fingertip is visible. Interaction remains stopped while corners are being selected; pinch clicks require a fresh stable finger release before another click.
-- **V:** start a nine-point calibration accuracy check after calibration. Pointer movement and pinch clicks activate immediately at the same time. Follow the yellow on-preview crosshair through nine targets at 10%, 50%, and 90% of the projected surface; hold the fingertip on each marker until 15 samples are ready, then press Enter. Press Space to stop pointer and clicks; Esc cancels the check.
+- **V:** start a nine-point calibration accuracy check after calibration. Pointer movement activates immediately; pinch clicks remain disabled. Follow the yellow on-preview crosshair through nine targets at 10%, 50%, and 90% of the projected surface; hold the fingertip on each marker until 15 samples are ready, then press Enter. Press Space to stop pointer movement; Esc cancels the check.
 - **Q / Esc:** quit (Esc also cancels an active calibration or accuracy check).
 
 During temporary tracking loss, pointer movement pauses while the pointer remains armed. Movement resumes automatically when the fingertip is detected again. Pinch clicks are separately opt-in with G and require a stable finger release after activation or tracking loss before a new pinch can click.
 
 ## Privacy and safety
 
-Camera frames are processed locally by WallTouch and are not recorded or uploaded by the application. MediaPipe SDK metrics are a separate third-party consideration documented in [Development](docs/DEVELOPMENT.md). Pointer movement and pinch clicks are opt-in through P and G, or are both armed immediately when the user presses V to start the nine-point accuracy check. This is an explicit opt-in to live desktop control during measurement. Space always disarms both.
+Camera frames are processed locally by WallTouch and are not recorded or uploaded by the application. **MediaPipe Tasks separately sends performance and API-usage metrics to Google.** Its published privacy notice says the input data itself is processed on-device and is not sent to Google servers. WallTouch does not add its own analytics or telemetry. Users should review the [MediaPipe Tasks privacy notice](https://developers.google.com/edge/mediapipe/solutions/privacy) before use.
+
+Pointer movement and pinch clicks are opt-in through P and G. The V accuracy check arms pointer movement only. Space, H (when enabled), and Ctrl+Shift+F12 provide stop controls.
 
 ## Documentation
 
@@ -83,8 +89,13 @@ Camera frames are processed locally by WallTouch and are not recorded or uploade
 - [Architecture](docs/ARCHITECTURE.md)
 - [Development guide](docs/DEVELOPMENT.md)
 - [Hardware test plan](docs/HARDWARE_TEST_PLAN.md)
+- [Hardware verification record](docs/HARDWARE_VERIFICATION_2026-12-11.md)
 - [Architecture decision records](docs/decisions/)
 - [AI development instructions](AGENTS.md)
+
+## License
+
+The WallTouch source code and project documentation in this repository are licensed under the [MIT License](LICENSE). This does not relicense third-party dependencies or the separately downloaded MediaPipe hand-landmarker model. Those components remain subject to their own licences and terms; review them before redistributing a packaged application.
 
 ## Roadmap
 
