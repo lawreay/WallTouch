@@ -79,6 +79,25 @@ def map_point(point: Point2D, homography: Homography) -> Point2D:
     return float(mapped[0]), float(mapped[1])
 
 
+
+def is_point_within_output(point: Point2D, output_size: tuple[int, int]) -> bool:
+    """Return whether a mapped point lies inside the calibrated output rectangle.
+
+    The rectangle includes its four edges. Points outside it must be rejected
+    by the interaction loop before pointer movement or gesture recognition.
+    """
+    coordinates = np.asarray(point, dtype=np.float64)
+    width, height = output_size
+
+    if width <= 1 or height <= 1:
+        raise ValueError("Output width and height must both be greater than one.")
+    if coordinates.shape != (2,) or not np.isfinite(coordinates).all():
+        raise ValueError("Point must contain two finite coordinates.")
+
+    x, y = float(coordinates[0]), float(coordinates[1])
+    return 0.0 <= x <= width - 1 and 0.0 <= y <= height - 1
+
+
 def unmap_point(point: Point2D, homography: Homography) -> Point2D:
     """Map one projection coordinate back into the calibrated camera frame."""
     coordinates = np.asarray(point, dtype=np.float64)
