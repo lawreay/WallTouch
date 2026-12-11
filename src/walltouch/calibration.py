@@ -79,7 +79,6 @@ def map_point(point: Point2D, homography: Homography) -> Point2D:
     return float(mapped[0]), float(mapped[1])
 
 
-
 def is_point_within_output(point: Point2D, output_size: tuple[int, int]) -> bool:
     """Return whether a mapped point lies inside the calibrated output rectangle.
 
