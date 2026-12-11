@@ -11,7 +11,7 @@ from pathlib import Path
 
 import cv2
 
-from walltouch.calibration import unmap_point
+from walltouch.calibration import is_point_within_output, unmap_point
 from walltouch.calibration_accuracy import CalibrationAccuracySession
 from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
 from walltouch.camera import Camera, CameraError
@@ -192,6 +192,8 @@ def run(
             if calibration.is_calibrated and fingertip is not None:
                 camera_point = (fingertip.x * (frame_width - 1), fingertip.y * (frame_height - 1))
                 mapped_point = calibration.map(camera_point)
+                if not is_point_within_output(mapped_point, projection_size):
+                    mapped_point = None
 
             if click_controller is not None and click_controller.button_may_be_down:
                 try:
@@ -227,7 +229,9 @@ def run(
             performance_status = f"FPS AVG: {performance.fps:.1f}  |  TIP JITTER: {jitter_text}"
 
             normalized_pinch_distance = (
-                hand.normalized_pinch_distance if hand is not None else None
+                hand.normalized_pinch_distance
+                if hand is not None and mapped_point is not None
+                else None
             )
             click_intent = gesture_detector.update(
                 normalized_pinch_distance,
