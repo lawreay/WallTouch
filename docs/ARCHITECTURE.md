@@ -58,7 +58,7 @@ MediaPipe returns normalized coordinates in the range 0 to 1. Convert them to ca
 
 Calibration corner order is top-left, top-right, bottom-right, bottom-left as seen in the mirrored camera preview. The destination rectangle uses pixel coordinates from (0, 0) to (width - 1, height - 1). Keep normalized camera coordinates, camera pixels, and projection pixels distinct.
 
-The calibration transform is a planar homography. Points outside the calibrated quadrilateral may map outside the output rectangle; callers decide whether to reject or clamp them. Do not silently clamp in the math utility.
+The calibration transform is a planar homography. Points outside the calibrated quadrilateral may map outside the output rectangle. The application loop rejects any mapped point outside the inclusive output rectangle before both pointer movement and pinch recognition. An out-of-bounds frame is treated like tracking loss, which pauses movement and resets the pinch detector so a held pinch cannot trigger on re-entry. The pointer controller retains desktop clamping as a final defensive bound, not as permission to interact outside the calibrated surface.
 
 ## 5. Calibration and pointer safety
 
