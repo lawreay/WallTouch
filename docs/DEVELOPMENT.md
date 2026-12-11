@@ -109,6 +109,7 @@ python -m ruff check .
 GitHub Actions runs the same checks on Windows with Python 3.11 for pushes to main and pull requests targeting main. Tests must not require a physical webcam.
 
 ## Dependency decisions
+
 - MediaPipe Tasks: maintained hand landmark API.
 - OpenCV: desktop capture and preview; use the standard desktop wheel.
 - NumPy: coordinate math and image processing.
@@ -118,7 +119,11 @@ Do not add dependencies without a concrete requirement and documented trade-off.
 
 ## Privacy review
 
-MediaPipe's published privacy notice says Tasks API inputs are processed on-device and are not sent to Google servers, but the SDK sends performance and usage metrics. WallTouch itself will not add analytics or telemetry. Review whether SDK metrics can be disabled and document the outcome before release.
+MediaPipe's published privacy notice states that Tasks input data is processed on-device and is not sent to Google servers, but the SDK sends performance and API-utilization metrics to Google. The notice makes the application developer responsible for obtaining informed consent where required by applicable law.
+
+WallTouch does not add its own analytics or telemetry. Do not describe the complete application as telemetry-free. No supported opt-out has been verified for the pinned Python package, and WallTouch currently has no setting that disables MediaPipe metrics.
+
+See [MediaPipe Tasks privacy review](PRIVACY_REVIEW_2026-12-11.md) for findings, uncertainty, and release requirements. Treat a user-facing consent flow and a controlled network-behaviour check of the pinned Windows wheel as release blockers. Reassess after any MediaPipe version change.
 
 ## Code quality
 
