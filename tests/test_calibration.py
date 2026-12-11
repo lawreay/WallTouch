@@ -71,3 +71,44 @@ def test_rejects_invalid_point_and_matrix() -> None:
         map_point((float("inf"), 2), np.eye(3))
     with pytest.raises(ValueError):
         map_point((2, 3), np.eye(2))
+
+
+@pytest.mark.parametrize(
+    "point",
+    [(0, 0), (799, 0), (799, 599), (0, 599), (400, 300)],
+)
+def test_accepts_points_inside_or_on_projection_boundary(point) -> None:
+    from walltouch.calibration import is_point_within_output
+
+    assert is_point_within_output(point, (800, 600))
+
+
+@pytest.mark.parametrize(
+    "point",
+    [
+        (-0.01, 300),
+        (800, 300),
+        (400, -0.01),
+        (400, 600),
+        (-1, -1),
+        (800, 600),
+    ],
+)
+def test_rejects_points_outside_projection_boundary(point) -> None:
+    from walltouch.calibration import is_point_within_output
+
+    assert not is_point_within_output(point, (800, 600))
+
+
+def test_rejects_non_finite_projection_point() -> None:
+    from walltouch.calibration import is_point_within_output
+
+    with pytest.raises(ValueError, match="finite"):
+        is_point_within_output((float("nan"), 10), (800, 600))
+
+
+def test_rejects_invalid_projection_dimensions() -> None:
+    from walltouch.calibration import is_point_within_output
+
+    with pytest.raises(ValueError, match="greater than one"):
+        is_point_within_output((10, 10), (1, 600))
