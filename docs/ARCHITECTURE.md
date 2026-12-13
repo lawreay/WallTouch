@@ -41,6 +41,7 @@ The application processes one hand. The detector runs locally. Gesture recogniti
 - `camera.py`: opens, reads from, and releases the webcam.
 - `tracking.py`: converts BGR frames to RGB, runs MediaPipe Tasks, and extracts the hand observation. `detect()` preserves the index-fingertip interface; `detect_hand()` returns the full observation.
 - `visualization.py`: draws the live camera view, fingertip marker, calibration and mapped-output diagnostics, plus a compact status header for tracking, pointer/click state, calibration guidance, controls, and performance metrics. The preview remains an OpenCV window; it does not add a separate GUI framework.
+- `information.py`: provides static About & Credits, Licence & Copyright, and Terms & Conditions pages and renders the in-preview information panel. It performs no file or network I/O.
 - `performance.py`: calculates rolling frame rate and mapped fingertip RMS variation in memory; it performs no file or network I/O.
 - `calibration.py`: validates four ordered camera-frame corners, builds a perspective homography, and maps camera pixels into projection coordinates.
 - `calibration_ui.py`: manages four-corner selection, restart, and cancel.
