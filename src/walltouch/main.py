@@ -14,8 +14,8 @@ import cv2
 from walltouch.calibration import is_point_within_output, unmap_point
 from walltouch.calibration_accuracy import CalibrationAccuracySession
 from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
-from walltouch.drag_control import MouseDragController
 from walltouch.camera import Camera, CameraError
+from walltouch.drag_control import MouseDragController
 from walltouch.emergency_gesture import OpenPalmEmergencyStop
 from walltouch.gestures import PinchClickDetector
 from walltouch.hotkeys import GlobalEmergencyStop
@@ -504,8 +504,7 @@ def run(
                                 dead_zone=pointer_dead_zone,
                             )
                             click_controller = MouseClickController(pointer_backend)
-                    drag_controller = MouseDragController(pointer_backend)
-                        drag_controller = MouseDragController(pointer_backend)
+                            drag_controller = MouseDragController(pointer_backend)
                         pointer_controller.enable()
                         gesture_detector.reset()
                         gestures_enabled = False
@@ -544,6 +543,7 @@ def run(
                             dead_zone=pointer_dead_zone,
                         )
                         click_controller = MouseClickController(pointer_backend)
+                        drag_controller = MouseDragController(pointer_backend)
                     pointer_controller.enable()
                     gesture_detector.reset()
                     gestures_enabled = False
