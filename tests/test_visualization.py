@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from walltouch.tracking import FingerPoint
 from walltouch.information import INFO_PAGES, draw_information_panel
+from walltouch.tracking import FingerPoint
 from walltouch.visualization import PREVIEW_HEADER_HEIGHT, draw_preview
 
 
@@ -57,7 +57,6 @@ def test_preview_renders_accuracy_target_crosshair() -> None:
 
     target_pixel = preview[PREVIEW_HEADER_HEIGHT + 60, 80]
     assert tuple(target_pixel) == (0, 215, 255)
-
 
 
 def test_information_panel_contains_three_expected_pages() -> None:
