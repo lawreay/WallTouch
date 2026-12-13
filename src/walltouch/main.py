@@ -14,6 +14,7 @@ import cv2
 from walltouch.calibration import is_point_within_output, unmap_point
 from walltouch.calibration_accuracy import CalibrationAccuracySession
 from walltouch.calibration_ui import CORNER_LABELS, CalibrationSession
+from walltouch.drag_control import MouseDragController
 from walltouch.camera import Camera, CameraError
 from walltouch.emergency_gesture import OpenPalmEmergencyStop
 from walltouch.gestures import PinchClickDetector
@@ -53,7 +54,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
-            "Press C to calibrate, V to check accuracy, P to move, G to click, "
+             "Press C to calibrate, V to check accuracy, P to move, G to click, D to drag, "
             "SPACE, CTRL+SHIFT+F12, or an enabled open-palm brake to stop. "
             "Press H to toggle the palm brake, I for project information, and Q to quit."
         )
@@ -109,8 +110,10 @@ def run(
     pointer_controller: PointerController | None = None
     pointer_backend: WindowsPointer | None = None
     click_controller: MouseClickController | None = None
+    drag_controller: MouseDragController | None = None
     gesture_detector = PinchClickDetector()
     gestures_enabled = False
+    drag_enabled = False
     information_page: int | None = None
     performance_monitor = PerformanceMonitor(window_size=30)
     accuracy_session = CalibrationAccuracySession(output_size=projection_size)
@@ -127,8 +130,9 @@ def run(
 
     def disarm_interaction() -> None:
         """Stop pointer and gesture input, retrying any pending button release."""
-        nonlocal gestures_enabled
+        nonlocal gestures_enabled, drag_enabled
         gestures_enabled = False
+        drag_enabled = False
         gesture_detector.reset()
         if pointer_controller is not None:
             pointer_controller.disable()
@@ -137,6 +141,11 @@ def run(
                 click_controller.release()
             except (PointerError, OSError) as error:
                 LOGGER.error("Mouse button release failed: %s", error)
+        if drag_controller is not None:
+            try:
+                drag_controller.release()
+            except (PointerError, OSError) as error:
+                LOGGER.error("Drag release remains pending: %s", error)
 
     def on_mouse(event: int, x: int, y: int, _flags: int, _parameter: object) -> None:
         """Capture a corner click from the camera image below the preview header."""
@@ -204,6 +213,12 @@ def run(
                     click_controller.release()
                 except (PointerError, OSError) as error:
                     LOGGER.error("Mouse button release is still pending: %s", error)
+            if drag_controller is not None and mapped_point is None:
+                try:
+                    drag_controller.release()
+                except (PointerError, OSError) as error:
+                    LOGGER.error("Drag release is still pending: %s", error)
+                    disarm_interaction()
 
             restored_clicks = calibration_restore.restore_if_ready(
                 mapped_point is not None
@@ -239,7 +254,7 @@ def run(
             )
             click_intent = gesture_detector.update(
                 normalized_pinch_distance,
-                enabled=gestures_enabled
+                enabled=(gestures_enabled or drag_enabled)
                 and pointer_controller is not None
                 and pointer_controller.enabled,
             )
@@ -260,6 +275,12 @@ def run(
                     click_controller.release()
                 except (PointerError, OSError) as error:
                     LOGGER.error("Mouse button release failed: %s", error)
+                    disarm_interaction()
+            if drag_enabled and drag_controller is not None:
+                try:
+                    drag_controller.update(click_intent, gesture_detector.pinched)
+                except (PointerError, OSError) as error:
+                    LOGGER.error("Pinch drag failed; interaction disabled: %s", error)
                     disarm_interaction()
             if click_intent and click_controller is not None:
                 try:
@@ -308,7 +329,9 @@ def run(
                 and mapped_point is None
             ):
                 pointer_status = (
-                    "POINTER ARMED | waiting for hand | CLICKS ARMED"
+                    "POINTER ARMED | waiting for hand | DRAG ARMED"
+                    if drag_enabled
+                    else "POINTER ARMED | waiting for hand | CLICKS ARMED"
                     if gestures_enabled
                     else "POINTER ARMED | waiting for hand | G: enable clicks"
                 )
@@ -318,9 +341,15 @@ def run(
                 elif gesture_detector.awaiting_release:
                     pointer_status = "CLICKS ARMED | release fingers to re-arm"
                 elif gesture_detector.pinched:
-                    pointer_status = "CLICKS ARMED | PINCH HELD"
+                    pointer_status = (
+                        "DRAG ACTIVE | PINCH HELD"
+                        if drag_enabled
+                        else "CLICKS ARMED | PINCH HELD"
+                    )
+                elif drag_enabled:
+                    pointer_status = "DRAG ARMED | D: disable drag | G: click mode | SPACE: stop"
                 else:
-                    pointer_status = "CLICKS ARMED | G: disable clicks | SPACE: stop"
+                    pointer_status = "CLICKS ARMED | G: disable clicks | D: drag mode | SPACE: stop"
             elif not calibration.is_calibrated:
                 pointer_status = "POINTER OFF | calibrate first"
             elif mapped_point is None:
@@ -475,6 +504,8 @@ def run(
                                 dead_zone=pointer_dead_zone,
                             )
                             click_controller = MouseClickController(pointer_backend)
+                    drag_controller = MouseDragController(pointer_backend)
+                        drag_controller = MouseDragController(pointer_backend)
                         pointer_controller.enable()
                         gesture_detector.reset()
                         gestures_enabled = False
@@ -530,6 +561,14 @@ def run(
                     LOGGER.warning("Enable pointer movement with P before arming clicks.")
                 else:
                     gestures_enabled = not gestures_enabled
+                    if gestures_enabled:
+                        drag_enabled = False
+                        if drag_controller is not None:
+                            try:
+                                drag_controller.release()
+                            except (PointerError, OSError) as error:
+                                LOGGER.error("Drag release failed: %s", error)
+                                disarm_interaction()
                     gesture_detector.reset()
                     if not gestures_enabled and click_controller is not None:
                         try:
@@ -541,10 +580,33 @@ def run(
                         "PINCH CLICKS %s.",
                         "ENABLED" if gestures_enabled else "DISABLED",
                     )
+            elif key == ord("d"):
+                if accuracy_session.active:
+                    LOGGER.warning("Finish or cancel the accuracy check before enabling drag.")
+                elif pointer_controller is None or not pointer_controller.enabled:
+                    LOGGER.warning("Enable pointer movement with P before arming drag.")
+                else:
+                    drag_enabled = not drag_enabled
+                    if drag_enabled:
+                        gestures_enabled = False
+                        if click_controller is not None:
+                            try:
+                                click_controller.release()
+                            except (PointerError, OSError) as error:
+                                LOGGER.error("Click release failed: %s", error)
+                                disarm_interaction()
+                    gesture_detector.reset()
+                    if not drag_enabled and drag_controller is not None:
+                        try:
+                            drag_controller.release()
+                        except (PointerError, OSError) as error:
+                            LOGGER.error("Drag release failed: %s", error)
+                            disarm_interaction()
+                    LOGGER.warning("PINCH DRAG %s.", "ENABLED" if drag_enabled else "DISABLED")
             elif key == ord(" "):
                 calibration_restore.cancel()
                 disarm_interaction()
-                LOGGER.info("Desktop pointer and click input disabled.")
+                LOGGER.info("Desktop pointer and click/drag input disabled.")
             elif key == 27 and accuracy_session.active:
                 accuracy_session.cancel()
                 accuracy_samples.clear()
