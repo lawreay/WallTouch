@@ -18,6 +18,7 @@ from walltouch.camera import Camera, CameraError
 from walltouch.emergency_gesture import OpenPalmEmergencyStop
 from walltouch.gestures import PinchClickDetector
 from walltouch.hotkeys import GlobalEmergencyStop
+from walltouch.information import draw_information_panel
 from walltouch.performance import PerformanceMonitor
 from walltouch.pointer import PointerError, WindowsPointer
 from walltouch.pointer_control import (
@@ -54,7 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
             "Press C to calibrate, V to check accuracy, P to move, G to click, "
             "SPACE, CTRL+SHIFT+F12, or an enabled open-palm brake to stop. "
-            "Press H to toggle the palm brake. Q to quit."
+            "Press H to toggle the palm brake, I for project information, and Q to quit."
         )
     )
     parser.add_argument(
@@ -110,6 +111,7 @@ def run(
     click_controller: MouseClickController | None = None
     gesture_detector = PinchClickDetector()
     gestures_enabled = False
+    information_page: int | None = None
     performance_monitor = PerformanceMonitor(window_size=30)
     accuracy_session = CalibrationAccuracySession(output_size=projection_size)
     accuracy_samples: deque[tuple[float, float]] = deque(maxlen=30)
@@ -138,6 +140,8 @@ def run(
 
     def on_mouse(event: int, x: int, y: int, _flags: int, _parameter: object) -> None:
         """Capture a corner click from the camera image below the preview header."""
+        if information_page is not None:
+            return
         if event != cv2.EVENT_LBUTTONDOWN or not calibration.collecting:
             return
         camera_y = y - PREVIEW_HEADER_HEIGHT
@@ -340,13 +344,30 @@ def run(
                 performance_status=performance_status,
                 accuracy_target_camera=accuracy_target_camera,
             )
+            if information_page is not None:
+                preview = draw_information_panel(preview, information_page)
             cv2.imshow(WINDOW_NAME, preview)
 
             key = cv2.waitKey(1) & 0xFF
             if ord("A") <= key <= ord("Z"):
                 key = ord(chr(key).lower())
 
-            if key == ord("h"):
+            if information_page is not None:
+                if key in (ord("i"), 27):
+                    information_page = None
+                elif key in (ord("1"), ord("2"), ord("3")):
+                    information_page = int(chr(key)) - 1
+                continue
+
+            if key == ord("i"):
+                calibration_restore.cancel()
+                if accuracy_session.active:
+                    accuracy_session.cancel()
+                    accuracy_samples.clear()
+                disarm_interaction()
+                information_page = 0
+                LOGGER.info("Information panel opened. Pointer and pinch input are disabled.")
+            elif key == ord("h"):
                 next_enabled = not emergency_gesture.enabled
                 current_palm = hand.is_open_palm if hand is not None else None
                 emergency_gesture.set_enabled(next_enabled, current_palm)
