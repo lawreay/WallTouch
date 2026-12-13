@@ -3,7 +3,12 @@
 import numpy as np
 
 from walltouch.tracking import FingerPoint
-from walltouch.visualization import PREVIEW_HEADER_HEIGHT, draw_preview
+from walltouch.visualization import (
+    PREVIEW_HEADER_HEIGHT,
+    _calibration_status_color,
+    _pointer_status_color,
+    draw_preview,
+)
 
 
 def test_preview_adds_status_header_without_modifying_frame() -> None:
@@ -56,3 +61,24 @@ def test_preview_renders_accuracy_target_crosshair() -> None:
 
     target_pixel = preview[PREVIEW_HEADER_HEIGHT + 60, 80]
     assert tuple(target_pixel) == (0, 215, 255)
+
+
+
+def test_pointer_status_colors_distinguish_active_armed_and_disabled() -> None:
+    from walltouch.visualization import _AMBER, _GREEN, _RED
+
+    assert _pointer_status_color("POINTER ACTIVE | G: enable clicks") == _GREEN
+    assert _pointer_status_color("CLICKS ARMED | release fingers") == _GREEN
+    assert _pointer_status_color("POINTER ARMED | waiting for hand") == _AMBER
+    assert _pointer_status_color("POINTER OFF | calibrate first") == _RED
+
+
+def test_calibration_status_colors_distinguish_progress_and_completion() -> None:
+    from walltouch.visualization import _AMBER, _GREEN, _RED, _MUTED
+
+    assert _calibration_status_color("CALIBRATION: click top-left corner") == _AMBER
+    assert _calibration_status_color("ACCURACY 2/9 | TARGET 50%") == _AMBER
+    assert _calibration_status_color("CALIBRATED | V: accuracy check") == _GREEN
+    assert _calibration_status_color("ACCURACY DONE | mean 5.2px") == _GREEN
+    assert _calibration_status_color("CALIBRATION ERROR | invalid corners") == _RED
+    assert _calibration_status_color("C: start calibration") == _MUTED
