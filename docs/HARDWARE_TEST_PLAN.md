@@ -65,6 +65,8 @@ The H toggle affects only the open-palm gesture. Space and Ctrl+Shift+F12 remain
 | HW-80 | Pointer outside calibrated surface | Move the fingertip just beyond each edge while pointer movement is armed | Pointer movement pauses at its last valid position; it does not slide along or clamp to the desktop edge |
 | HW-81 | Pinch outside and re-entry | Arm clicks, move the hand outside the calibrated surface, pinch and hold, then return inside without releasing | No click occurs outside or immediately on re-entry. A stable finger release inside the surface is required before a fresh pinch can click |
 
+**Owner-reported hardware result (2026-12-13): HW-79, HW-80, and HW-81 PASS.** The owner tested pointer response at the calibrated boundary, pointer pause outside the surface, and pinch rejection/re-arm after leaving and re-entering the surface. See [hardware verification record](HARDWARE_VERIFICATION_2026-12-13.md).
+
 Out-of-bounds mapped coordinates are treated as unavailable input before both pointer and gesture processing. These tests require physical confirmation because camera perspective and the actual projection boundary affect how easily a user can cross the edge.
 
 ## Calibration interaction regression
