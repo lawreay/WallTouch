@@ -32,6 +32,7 @@ from walltouch.visualization import PREVIEW_HEADER_HEIGHT, draw_preview
 
 LOGGER = logging.getLogger("walltouch")
 WINDOW_NAME = "WallTouch - Hand Tracking"
+DRAG_MODE_HARDWARE_GATE_PASSED = False
 
 
 def pointer_activation_error(
@@ -54,7 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Track an index fingertip, calibrate the projection, and move the Windows pointer. "
-             "Press C to calibrate, V to check accuracy, P to move, G to click, D to drag, "
+            "Press C to calibrate, V to check accuracy, P to move, G to click, D to drag, "
             "SPACE, CTRL+SHIFT+F12, or an enabled open-palm brake to stop. "
             "Press H to toggle the palm brake, I for project information, and Q to quit."
         )
@@ -584,7 +585,12 @@ def run(
                         "ENABLED" if gestures_enabled else "DISABLED",
                     )
             elif key == ord("d"):
-                if accuracy_session.active:
+                if not DRAG_MODE_HARDWARE_GATE_PASSED:
+                    LOGGER.warning(
+                        "Pinch-to-drag is implemented but locked until hardware checks "
+                        "HW-40 through HW-48 pass. Pinch-to-click remains available."
+                    )
+                elif accuracy_session.active:
                     LOGGER.warning("Finish or cancel the accuracy check before enabling drag.")
                 elif pointer_controller is None or not pointer_controller.enabled:
                     LOGGER.warning("Enable pointer movement with P before arming drag.")
