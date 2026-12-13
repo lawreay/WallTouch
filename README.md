@@ -62,6 +62,7 @@ python -m walltouch.main
 
 ## Current controls
 
+- **I:** open About & Credits, Licence & Copyright, and Terms & Conditions. Use 1/2/3 to switch pages; I or Esc closes the panel. Opening the panel stops pointer and pinch input.
 - **C:** begin calibration.
 - **Four mouse clicks:** select top-left, top-right, bottom-right, bottom-left.
 - **Enter:** complete calibration.
@@ -93,9 +94,11 @@ Pointer movement and pinch clicks are opt-in through P and G. The V accuracy che
 - [Architecture decision records](docs/decisions/)
 - [AI development instructions](AGENTS.md)
 
-## License
+## About, credits, licence, and terms
 
-The WallTouch source code and project documentation in this repository are licensed under the [MIT License](LICENSE). This does not relicense third-party dependencies or the separately downloaded MediaPipe hand-landmarker model. Those components remain subject to their own licences and terms; review them before redistributing a packaged application.
+Open the in-app information panel with **I**. It contains project details and third-party credits, a summary of the MIT licence and copyright, and the current Terms & Conditions. Use **1**, **2**, and **3** to switch sections; press **I** or **Esc** to close. Opening the panel disarms pointer movement and pinch clicks.
+
+The WallTouch source code and project documentation are licensed under the [MIT License](LICENSE). This does not relicense third-party dependencies or the separately downloaded MediaPipe hand-landmarker model. Those components remain subject to their own licences and terms; review them before redistributing a packaged application. See [Terms & Conditions](docs/TERMS_AND_CONDITIONS.md) for the project-use notice.
 
 ## Roadmap
 
