@@ -113,7 +113,7 @@ def test_pointer_status_colors_distinguish_active_armed_and_disabled() -> None:
 
 
 def test_calibration_status_colors_distinguish_progress_and_completion() -> None:
-    from walltouch.visualization import _AMBER, _GREEN, _RED, _MUTED
+    from walltouch.visualization import _AMBER, _GREEN, _MUTED, _RED
 
     assert _calibration_status_color("CALIBRATION: click top-left corner") == _AMBER
     assert _calibration_status_color("ACCURACY 2/9 | TARGET 50%") == _AMBER
