@@ -18,6 +18,7 @@ _TEXT = (225, 225, 225)
 _MUTED = (155, 165, 175)
 _GREEN = (70, 210, 110)
 _AMBER = (0, 190, 255)
+_RED = (70, 70, 235)
 
 
 def _put_text(
@@ -39,6 +40,29 @@ def _put_text(
         thickness,
         cv2.LINE_AA,
     )
+
+
+
+def _pointer_status_color(status: str) -> tuple[int, int, int]:
+    """Choose a clear text color for the current pointer/input state."""
+    if status.startswith(("POINTER ACTIVE", "CLICKS ARMED")):
+        return _GREEN
+    if status.startswith("POINTER ARMED"):
+        return _AMBER
+    if status.startswith("POINTER OFF"):
+        return _RED
+    return _MUTED
+
+
+def _calibration_status_color(status: str) -> tuple[int, int, int]:
+    """Distinguish completed calibration from active guidance and errors."""
+    if status.startswith(("CALIBRATED", "ACCURACY DONE")):
+        return _GREEN
+    if status.startswith(("CALIBRATION:", "ACCURACY")):
+        return _AMBER
+    if status.startswith(("CALIBRATION ERROR", "ACCURACY ERROR")):
+        return _RED
+    return _MUTED
 
 
 def draw_preview(
@@ -95,15 +119,22 @@ def draw_preview(
     _put_text(preview, tracking_status, (18, 51), tracking_color, 0.48, 1)
 
     if pointer_status:
-        pointer_color = (
-            _GREEN
-            if pointer_status.startswith(("POINTER ACTIVE", "CLICKS ARMED"))
-            else _MUTED
+        _put_text(
+            preview,
+            pointer_status[:105],
+            (18, 77),
+            _pointer_status_color(pointer_status),
+            0.43,
         )
-        _put_text(preview, pointer_status[:105], (18, 77), pointer_color, 0.43)
 
     if calibration_status:
-        _put_text(preview, calibration_status[:105], (18, 101), _TEXT, 0.42)
+        _put_text(
+            preview,
+            calibration_status[:105],
+            (18, 101),
+            _calibration_status_color(calibration_status),
+            0.42,
+        )
 
     _put_text(
         preview,
