@@ -213,12 +213,15 @@ def run(
                     click_controller.release()
                 except (PointerError, OSError) as error:
                     LOGGER.error("Mouse button release is still pending: %s", error)
-            if drag_controller is not None and mapped_point is None:
+            if drag_controller is not None and (
+                mapped_point is None or drag_controller.release_pending and not drag_enabled
+            ):
                 try:
                     drag_controller.release()
                 except (PointerError, OSError) as error:
                     LOGGER.error("Drag release is still pending: %s", error)
-                    disarm_interaction()
+                    if drag_enabled:
+                        disarm_interaction()
 
             restored_clicks = calibration_restore.restore_if_ready(
                 mapped_point is not None
