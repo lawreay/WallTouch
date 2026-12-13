@@ -339,20 +339,20 @@ def run(
                     else "POINTER ARMED | waiting for hand | G: enable clicks"
                 )
             elif pointer_controller is not None and pointer_controller.enabled:
-                if not gestures_enabled:
-                    pointer_status = "POINTER ACTIVE | G: enable clicks | SPACE: stop"
-                elif gesture_detector.awaiting_release:
-                    pointer_status = "CLICKS ARMED | release fingers to re-arm"
-                elif gesture_detector.pinched:
-                    pointer_status = (
-                        "DRAG ACTIVE | PINCH HELD"
-                        if drag_enabled
-                        else "CLICKS ARMED | PINCH HELD"
-                    )
+                if drag_enabled and gesture_detector.pinched:
+                    pointer_status = "DRAG ACTIVE | PINCH HELD | D: disable drag"
+                elif drag_enabled and gesture_detector.awaiting_release:
+                    pointer_status = "DRAG ARMED | release fingers to re-arm"
                 elif drag_enabled:
                     pointer_status = "DRAG ARMED | D: disable drag | G: click mode | SPACE: stop"
-                else:
+                elif gestures_enabled and gesture_detector.awaiting_release:
+                    pointer_status = "CLICKS ARMED | release fingers to re-arm"
+                elif gestures_enabled and gesture_detector.pinched:
+                    pointer_status = "CLICKS ARMED | PINCH HELD"
+                elif gestures_enabled:
                     pointer_status = "CLICKS ARMED | G: disable clicks | D: drag mode | SPACE: stop"
+                else:
+                    pointer_status = "POINTER ACTIVE | G: enable clicks | D: enable drag | SPACE: stop"
             elif not calibration.is_calibrated:
                 pointer_status = "POINTER OFF | calibrate first"
             elif mapped_point is None:
