@@ -107,7 +107,7 @@ def draw_preview(
 
     _put_text(
         preview,
-        "C CALIBRATE   P POINTER   G CLICKS   V ACCURACY   H PALM BRAKE   SPACE STOP   Q QUIT",
+        "C CALIBRATE   P POINTER   G CLICKS   V ACCURACY   H PALM BRAKE   I INFO   SPACE STOP   Q QUIT",
         (18, 124),
         _MUTED,
         0.37,
