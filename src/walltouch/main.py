@@ -494,9 +494,11 @@ def run(
                     )
                 else:
                     disarm_interaction()
-                    if click_controller is not None and click_controller.button_may_be_down:
+                    if (
+                        click_controller is not None and click_controller.button_may_be_down
+                    ) or (drag_controller is not None and drag_controller.release_pending):
                         LOGGER.error(
-                            "Cannot start accuracy check while mouse-button release is pending."
+                            "Cannot start accuracy check while a mouse-button release is pending."
                         )
                         continue
                     try:
@@ -548,6 +550,9 @@ def run(
                         )
                         click_controller = MouseClickController(pointer_backend)
                         drag_controller = MouseDragController(pointer_backend)
+                    drag_enabled = False
+                    if drag_controller is not None:
+                        drag_controller.release()
                     pointer_controller.enable()
                     gesture_detector.reset()
                     gestures_enabled = False
