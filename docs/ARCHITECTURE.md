@@ -32,6 +32,7 @@ MediaPipe Tasks Hand Landmarker (VIDEO mode)
                                                |
                                                v
                                       G-gated click intent --> MouseClickController --> checked Windows SendInput
+                                      D-gated pinch hold --> MouseDragController --> checked Windows SendInput
 ```
 
 The application processes one hand. The detector runs locally. Gesture recognition consumes a small immutable observation and produces intent; it must not call Windows APIs directly.
@@ -48,7 +49,8 @@ The application processes one hand. The detector runs locally. Gesture recogniti
 - `calibration_accuracy.py`: manages the optional nine-point calibration accuracy check, robust sample aggregation, and per-point/aggregate error calculations without file or network I/O.
 - `pointer_control.py`: maps projection coordinates to desktop coordinates, applies smoothing/dead-zone behavior, and pauses movement during temporary tracking loss without disarming. It also applies a three-sample coordinate median before exponential smoothing to reject isolated landmark spikes, and can hold the last cursor position during pinch engagement/hold without discarding filter history.
 - `pointer.py`: provides the Windows `user32` adapter for pointer movement and checked primary mouse-button down/up operations using `SendInput`.
-- `gestures.py`: contains `PinchClickDetector`, a pure state machine. It must not import OpenCV, MediaPipe, or Windows APIs.
+- `gestures.py`: contains `PinchClickDetector`, a pure state machine shared by click and drag modes. It must not import OpenCV, MediaPipe, or Windows APIs.
+- `drag_control.py`: contains `MouseDragController`, which owns a left-button hold across frames, retries failed releases, and blocks new presses while release is pending.
 - `main.py`: coordinates startup, frame processing, calibration, pointer activation, separately gated gesture activation, stop, and shutdown.
 
 Keep gesture math and state transitions independently unit-testable. Keep OS input behind a small backend protocol so tests can use a fake backend.
@@ -97,7 +99,7 @@ The live application updates the detector from the same hand observation used fo
 
 `MouseClickController` sends a left-button down followed by an up in a `finally` path. The Windows backend uses `SendInput` and raises `PointerError` unless Windows accepts exactly one event. If release fails, it retains a pending-release flag so later stop/shutdown paths can retry. It does not hold the button across frames. Automated fake-backend tests cover normal click, press failure, release failure, retry, and no-op release.
 
-Drag is a separate, gated step. Do not add drag until pinch-to-click is reliable in physical testing. Right-click, double-click, multi-hand gestures, shortcuts, and user-configurable gesture mapping are out of scope for the first Phase 4 increment.
+Pinch-to-drag is implemented as a separate, opt-in mode using the same stable pinch detector. `D` and `G` are mutually exclusive; drag does not suppress pointer movement while pinched. The runtime shortcut is hard-locked by `DRAG_MODE_HARDWARE_GATE_PASSED = False` until HW-40 through HW-48 pass on the owner's actual camera/projector setup. Drag is disabled after every stop and is never restored automatically. Right-click, double-click, multi-hand gestures, shortcuts, and user-configurable gesture mapping are out of scope for the first Phase 4 increment.
 
 ## 8. Pointer stabilization
 

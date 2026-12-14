@@ -140,6 +140,22 @@ The owner confirmed on 2026-12-03 that pinch-to-click worked on the Windows setu
 | HW-47 | Accidental movement | Move hand naturally without pinching | No unintended click |
 | HW-48 | Lighting variation | Repeat pinch under different room lighting | Gesture remains stable or clearly reports tracking loss |
 
+## Phase 6 - Pinch-to-drag (after HW-40 through HW-48 pass)
+
+The `D` shortcut is deliberately locked until the owner records PASS for every pinch-to-click regression test HW-40 through HW-48. After those checks pass, the hardware gate can be cleared in `main.py` and these drag tests can be run. Keep G and D mutually exclusive.
+
+| ID | Test | Procedure | Expected result |
+|---|---|---|---|
+| HW-82 | Start drag | Arm pointer with P, enable D after the hardware gate is cleared, then make a stable pinch | Left mouse button goes down once; preview reports DRAG ACTIVE |
+| HW-83 | Move while dragging | Keep the pinch held and move the fingertip across the projection | Cursor follows the fingertip while the left button remains held |
+| HW-84 | End drag | Separate thumb and index until stable release is detected | Left mouse button goes up once; cursor movement remains armed |
+| HW-85 | Held pinch | Keep the pinch closed for several seconds | No repeated button-down events |
+| HW-86 | Tracking loss | Begin dragging, then move the hand out of view | Left mouse button is released; no stuck drag |
+| HW-87 | Projection boundary | Drag beyond the calibrated surface boundary | Left mouse button is released; re-entry does not restart drag until a stable release and fresh pinch |
+| HW-88 | Emergency stop | Drag, then press Space and repeat with Ctrl+Shift+F12 | Button is released and pointer/drag are disarmed |
+| HW-89 | Palm brake and workflows | Drag, then trigger palm brake; repeat by starting calibration and accuracy check | Button is released in every case |
+| HW-90 | Mode exclusion and repeat | Try G while D is active, then disable D and perform a fresh pinch | Click and drag are never active together; fresh drag only begins after an explicit D action and stable release |
+
 ## Test record template
 
 - Date/time:
