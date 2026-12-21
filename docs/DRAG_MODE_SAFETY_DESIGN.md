@@ -2,9 +2,7 @@
 
 ## Status
 
-Proposed design. Runtime drag input is not implemented or enabled by this document.
-
-Implementation is gated on owner-reported physical PASS results for HW-40 through HW-48 in `HARDWARE_TEST_PLAN.md`. Automated tests alone cannot establish reliable pinch behaviour in the actual camera and projection environment.
+Runtime controller and application integration are implemented on `feature/pinch-to-drag`. The `D` shortcut remains locked by `DRAG_MODE_HARDWARE_GATE_PASSED = False` until the owner reports physical PASS results for HW-40 through HW-48. Automated tests cannot establish reliable pinch behaviour in the actual camera and projection environment.
 
 ## User interaction
 
@@ -16,7 +14,7 @@ The existing pointer and click controls remain unchanged:
 - `Ctrl+Shift+F12`: global emergency stop.
 - `H`: toggle the open-palm brake.
 
-The proposed drag control is:
+The drag control is implemented but remains unavailable until the hardware gate is cleared:
 
 - `D`: arm or disarm pinch-to-drag, only while pointer movement is enabled.
 - Drag mode and click mode are mutually exclusive. Enabling D disables G; enabling G disables D.
@@ -27,9 +25,9 @@ The proposed drag control is:
 
 ## Safety lifecycle
 
-The implementation must centralize drag-button ownership in a dedicated controller or a clearly isolated extension of the existing click controller. The controller must expose whether a button release is still pending.
+`MouseDragController` in `drag_control.py` owns drag-button state. It exposes active and pending-release state and is isolated from camera and gesture recognition.
 
-The button must be released immediately when any of these occurs:
+The button is released when any of these occurs:
 
 1. The hand or fingertip tracking is lost.
 2. The mapped fingertip leaves the calibrated output surface.
@@ -57,7 +55,7 @@ Tracking loss or leaving the output boundary must reset the gesture detector so 
 
 ## Required automated coverage
 
-Before hardware testing, add tests for:
+Automated coverage now includes:
 
 - Stable pinch causes exactly one button-down.
 - Continuing to hold pinch causes no additional button-down.
